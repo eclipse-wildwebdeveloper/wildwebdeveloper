@@ -15,9 +15,14 @@ package org.eclipse.wildwebdeveloper.xml.internal.ui.preferences;
 import java.io.File;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonParser;
 
 import org.eclipse.jface.preference.IPreferenceStore;
 import org.eclipse.jface.util.PropertyChangeEvent;
@@ -131,6 +136,12 @@ public class XMLPreferenceServerConstants {
 	public static final LemminxPreference XML_PREFERENCES_FORMAT_JOIN_CDATA_LINES = new LemminxPreference(
 			"format/joinCDATALines");
 
+	// Colors settings
+	public static final LemminxPreference XML_PREFERENCES_COLORS = new LemminxPreference("colors");
+
+	// References settings
+	public static final LemminxPreference XML_PREFERENCES_REFERENCES = new LemminxPreference("references");
+
 	// Validation settings
 	public static final LemminxPreference XML_PREFERENCES_VALIDATION_ENABLED = new LemminxPreference(
 			"validation/enabled");
@@ -173,7 +184,9 @@ public class XMLPreferenceServerConstants {
 			XML_PREFERENCES_VALIDATION_SCHEMA_ENABLED, //
 			XML_PREFERENCES_VALIDATION_DISALLOW_DOCTYPE_DECL, //
 			XML_PREFERENCES_VALIDATION_RESOLVE_EXTERNAL_ENTITIES, //
-			XML_PREFERENCES_VALIDATION_NO_GRAMMAR };
+			XML_PREFERENCES_VALIDATION_NO_GRAMMAR, //
+			XML_PREFERENCES_COLORS, //
+			XML_PREFERENCES_REFERENCES };
 
 	public static Optional<LemminxPreference> getLemminxPreference(PropertyChangeEvent event) {
 		return Arrays.stream(ALL_LEMMINX_PREFERENCES)
@@ -225,6 +238,12 @@ public class XMLPreferenceServerConstants {
 		setAsBoolean(XML_PREFERENCES_VALIDATION_DISALLOW_DOCTYPE_DECL, store, xmlOpts);
 		setAsBoolean(XML_PREFERENCES_VALIDATION_RESOLVE_EXTERNAL_ENTITIES, store, xmlOpts);
 		setAsString(XML_PREFERENCES_VALIDATION_NO_GRAMMAR, store, xmlOpts);
+
+		// Colors settings
+		setAsJsonArray(XML_PREFERENCES_COLORS, store, xmlOpts);
+
+		// References settings
+		setAsJsonArray(XML_PREFERENCES_REFERENCES, store, xmlOpts);
 	}
 
 	private static void setAsString(LemminxPreference preference, IPreferenceStore store, Map<String, Object> xmlOpts) {
@@ -243,6 +262,22 @@ public class XMLPreferenceServerConstants {
 
 	private static void setAsInt(LemminxPreference preference, IPreferenceStore store, Map<String, Object> xmlOpts) {
 		preference.storeToLemminxOptions(store.getInt(preference.preferenceId), xmlOpts);
+	}
+
+	private static void setAsJsonArray(LemminxPreference preference, IPreferenceStore store,
+			Map<String, Object> xmlOpts) {
+		String json = store.getString(preference.preferenceId);
+		if (json != null && !json.isBlank() && !json.equals("[]")) {
+			try {
+				JsonArray arr = JsonParser.parseString(json).getAsJsonArray();
+				if (!arr.isEmpty()) {
+					List<?> list = new Gson().fromJson(arr, List.class);
+					preference.storeToLemminxOptions(list, xmlOpts);
+				}
+			} catch (Exception e) {
+				// ignore malformed JSON
+			}
+		}
 	}
 
 }
