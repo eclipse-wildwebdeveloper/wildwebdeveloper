@@ -18,8 +18,9 @@ public class Messages extends NLS {
 	// --------- XML Preference page
 	public static String XMLPreferencePage_XMLCatalogsLink;
 	public static String XMLPreferencePage_downloadExternalResources_enabled;
-	public static String XMLPreferencePage_completion_autoCloseTags;
-
+	public static String XMLPreferencePage_autoInsert_autoClose;
+	public static String XMLPreferencePage_autoInsert_autoQuote;
+	
 	// --------- XML Catalog preference page
 	public static String XMLCatalogPreferencePage_Entries;
 	public static String XMLCatalogPreferencePage_Edit;

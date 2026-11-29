@@ -11,7 +11,8 @@
  *******************************************************************************/
 package org.eclipse.wildwebdeveloper.xml.internal.ui.preferences;
 
-import static org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.XMLPreferenceClientConstants.XML_PREFERENCES_COMPLETION_AUTO_CLOSE_TAGS;
+import static org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.XMLPreferenceClientConstants.XML_PREFERENCES_AUTO_INSERT_CLOSE_TAGS;
+import static org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.XMLPreferenceClientConstants.XML_PREFERENCES_AUTO_INSERT_QUOTE_ATTRIBUTES;
 import static org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.XMLPreferenceServerConstants.XML_PREFERENCES_CATAGLOGS;
 import static org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.XMLPreferenceServerConstants.XML_PREFERENCES_CODEMININGS_ENABLED;
 import static org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.XMLPreferenceServerConstants.XML_PREFERENCES_DOWNLOAD_EXTERNAL_RESOURCES;
@@ -73,8 +74,15 @@ public class XMLPreferenceInitializer extends AbstractPreferenceInitializer {
 	@Override
 	public void initializeDefaultPreferences() {
 		// Client settings
-		STORE.setDefault(XML_PREFERENCES_COMPLETION_AUTO_CLOSE_TAGS, true);
 		STORE.setDefault(AssociateGrammarDialog.PREF_ENABLE_DOWNLOAD_PROMPT, MessageDialogWithToggle.PROMPT);
+		STORE.setDefault(XML_PREFERENCES_AUTO_INSERT_QUOTE_ATTRIBUTES, true);
+		STORE.setDefault(XML_PREFERENCES_AUTO_INSERT_CLOSE_TAGS, true);
+		// migrate the old client preference key
+		String oldKey = "completion/autoCloseTags";
+		if (!STORE.isDefault(oldKey)) {
+			STORE.setValue(XML_PREFERENCES_AUTO_INSERT_CLOSE_TAGS, STORE.getBoolean(oldKey));
+			STORE.setToDefault(oldKey);
+		}
 
 		// Server settings
 		STORE.setDefault(XML_PREFERENCES_DOWNLOAD_EXTERNAL_RESOURCES.preferenceId, false);

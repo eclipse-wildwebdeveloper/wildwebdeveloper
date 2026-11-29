@@ -12,7 +12,8 @@
  *******************************************************************************/
 package org.eclipse.wildwebdeveloper.xml.internal.ui.preferences;
 
-import static org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.XMLPreferenceClientConstants.XML_PREFERENCES_COMPLETION_AUTO_CLOSE_TAGS;
+import static org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.XMLPreferenceClientConstants.XML_PREFERENCES_AUTO_INSERT_CLOSE_TAGS;
+import static org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.XMLPreferenceClientConstants.XML_PREFERENCES_AUTO_INSERT_QUOTE_ATTRIBUTES;
 import static org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.XMLPreferenceServerConstants.XML_PREFERENCES_DOWNLOAD_EXTERNAL_RESOURCES;
 
 import org.eclipse.jface.preference.BooleanFieldEditor;
@@ -72,8 +73,10 @@ public class XMLPreferencePage extends FieldEditorPreferencePage implements IWor
 	protected void createFieldEditors() {
 		addField(new BooleanFieldEditor(XML_PREFERENCES_DOWNLOAD_EXTERNAL_RESOURCES.preferenceId,
 				Messages.XMLPreferencePage_downloadExternalResources_enabled, getFieldEditorParent()));
-		addField(new BooleanFieldEditor(XML_PREFERENCES_COMPLETION_AUTO_CLOSE_TAGS,
-				Messages.XMLPreferencePage_completion_autoCloseTags, getFieldEditorParent()));
+		addField(new BooleanFieldEditor(XML_PREFERENCES_AUTO_INSERT_CLOSE_TAGS,
+				Messages.XMLPreferencePage_autoInsert_autoClose, getFieldEditorParent()));
+		addField(new BooleanFieldEditor(XML_PREFERENCES_AUTO_INSERT_QUOTE_ATTRIBUTES,
+				Messages.XMLPreferencePage_autoInsert_autoQuote, getFieldEditorParent()));
 
 	}
 }

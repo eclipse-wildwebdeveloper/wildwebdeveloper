@@ -13,10 +13,10 @@ package org.eclipse.wildwebdeveloper.xml.internal;
 
 import java.util.concurrent.CompletableFuture;
 
-import org.eclipse.lsp4j.TextDocumentPositionParams;
 import org.eclipse.lsp4j.jsonrpc.services.JsonRequest;
 import org.eclipse.lsp4j.services.LanguageServer;
-import org.eclipse.wildwebdeveloper.xml.internal.autoclose.AutoCloseTagResponse;
+import org.eclipse.wildwebdeveloper.xml.internal.autoinsert.AutoInsertParams;
+import org.eclipse.wildwebdeveloper.xml.internal.autoinsert.AutoInsertResponse;
 
 /**
  * XML language server API which defines custom LSP commands.
@@ -24,7 +24,7 @@ import org.eclipse.wildwebdeveloper.xml.internal.autoclose.AutoCloseTagResponse;
  */
 public interface XMLLanguageServerAPI extends LanguageServer {
 
-	@JsonRequest("xml/closeTag")
-	CompletableFuture<AutoCloseTagResponse> closeTag(TextDocumentPositionParams params);
+	@JsonRequest("xml/autoInsert")
+	CompletableFuture<AutoInsertResponse> autoInsert(AutoInsertParams params);
 
 }

@@ -18,5 +18,6 @@ package org.eclipse.wildwebdeveloper.xml.internal.ui.preferences;
  */
 public class XMLPreferenceClientConstants {
 
-	public static final String XML_PREFERENCES_COMPLETION_AUTO_CLOSE_TAGS = "completion/autoCloseTags";
+	public static final String XML_PREFERENCES_AUTO_INSERT_CLOSE_TAGS = "xml/autoInsert/autoClose";
+	public static final String XML_PREFERENCES_AUTO_INSERT_QUOTE_ATTRIBUTES = "xml/autoInsert/autoQuote";
 }
