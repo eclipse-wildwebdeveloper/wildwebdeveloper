@@ -25,7 +25,7 @@
 	<extension
 	      point="org.eclipse.ui.genericeditor.reconcilers">
 	   <reconciler
-	         class="org.eclipse.wildwebdeveloper.xml.internal.autoclose.XMLAutoCloseTagReconciler"
+	         class="org.eclipse.wildwebdeveloper.xml.internal.autoinsert.XMLAutoInsertReconciler"
 	         contentType="org.eclipse.core.runtime.xml">
 	   </reconciler>
 	</extension>
