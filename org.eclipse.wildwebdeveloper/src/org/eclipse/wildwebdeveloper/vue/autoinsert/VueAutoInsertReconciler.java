@@ -30,6 +30,7 @@ import org.eclipse.lsp4e.LanguageServers;
 import org.eclipse.lsp4j.Range;
 import org.eclipse.lsp4j.TextDocumentIdentifier;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.wildwebdeveloper.util.EditorSnapshot;
 import org.eclipse.wildwebdeveloper.vue.VueLanguageServerAPI;
 
 /**
@@ -50,33 +51,33 @@ public class VueAutoInsertReconciler implements IReconciler {
 		if (event == null || viewer == null) {
 			return;
 		}
-		IDocument document = event.getDocument();
+		final ITextViewer currentViewer = viewer;
+		final IDocument document = event.getDocument();
 		if (document == null || event.getLength() != 0) {
 			return;
 		}
 
-		int offset = event.getOffset();
+		final int offset = event.getOffset();
+		final int selectionOffset = offset + event.getText().length();
 		URI uri = LSPEclipseUtils.toUri(document);
 		if (uri == null) {
 			return;
 		}
 		
 		
+		final EditorSnapshot snapshot = EditorSnapshot.of(currentViewer, document, selectionOffset);
+		final Display display = currentViewer.getTextWidget().getDisplay();
 		TextDocumentIdentifier identifier = new TextDocumentIdentifier(uri.toString());
 		
 		LanguageServers.forDocument(document).collectAll((_, ls) -> CompletableFuture.completedFuture(ls))
 				.thenAccept(lss -> lss.stream().filter(VueLanguageServerAPI.class::isInstance)
 						.map(VueLanguageServerAPI.class::cast).findAny().ifPresent(info -> {
-							// The document is bound with HTML language server, consumes the html/autoInsert
-							final Display display = viewer.getTextWidget().getDisplay();
-							CompletableFuture.supplyAsync(() -> {
-								
+							CompletableFuture.runAsync(() -> {
 								try {
-									
 									AutoInsertParams params = new AutoInsertParams();
 									params.setTextDocument(identifier);
-									params.setSelection(LSPEclipseUtils.toPosition(offset + event.getText().length(), document));
-									 
+									params.setSelection(LSPEclipseUtils.toPosition(selectionOffset, document));
+
 									AutoInsertLastChange changeEvent = new AutoInsertLastChange();
 									final var range = new Range(LSPEclipseUtils.toPosition(offset, document),
 											LSPEclipseUtils.toPosition(offset + event.fLength, document));
@@ -86,44 +87,33 @@ public class VueAutoInsertReconciler implements IReconciler {
 									changeEvent.setRangeOffset(offset);
 									params.setChange(changeEvent);
 
-									// consumes String or AutoInsertResponse from Vue Server
-									info.autoInsert(params)
-											.thenAccept(response -> {
-												if (response != null) { 
-													display.asyncExec(() -> {
-														try {
-															// we receive a text like
-															// $0</foo>
-															// $0 should be used for set the cursor.
-															String newText = response.map(Function.identity(), AutoInsertResponse::getNewText);
-															
-															String text = newText.replace("$0", "").replace("$1", "");
-															
-															
-															int index = newText.indexOf("$0");
-
-															int replaceLength = 0;
-															int replacePosition = offset + event.getText().length();
-															if (response.isRight()) {
-																replacePosition = LSPEclipseUtils.toOffset(response.getRight().getRange().getStart(), document);
-															}
-															document.replace(replacePosition, replaceLength, text);
-															if (index != -1) {
-																viewer.setSelectedRange(replacePosition + index, 0);
-															}
-															// viewer.setSelectedRange(offset, c)
-														} catch (BadLocationException e) {
-															ILog.get().error(e.getMessage(), e);
-														}
-													});
-
+									info.autoInsert(params).thenAccept(response -> {
+										if (response != null) {
+											display.asyncExec(() -> {
+												if (viewer != currentViewer || !snapshot.isCurrent()) {
+													return;
+												}
+												try {
+													String newText = response.map(Function.identity(), AutoInsertResponse::getNewText);
+													String text = newText.replace("$0", "").replace("$1", "");
+													int index = newText.indexOf("$0");
+													int replacePosition = selectionOffset;
+													if (response.isRight()) {
+														replacePosition = LSPEclipseUtils.toOffset(response.getRight().getRange().getStart(), document);
+													}
+													document.replace(replacePosition, 0, text);
+													if (index != -1) {
+														currentViewer.setSelectedRange(replacePosition + index, 0);
+													}
+												} catch (BadLocationException e) {
+													ILog.get().error(e.getMessage(), e);
 												}
 											});
+										}
+									});
 								} catch (BadLocationException e) {
-									// Do nothing
 									ILog.get().error(e.getMessage(), e);
 								}
-								return null;
 							});
 						}));
 	}
@@ -139,7 +129,6 @@ public class VueAutoInsertReconciler implements IReconciler {
 
 		@Override
 		public void documentChanged(DocumentEvent e) {
-			System.out.println(e.toString());
 			autoInsert(e);
 		}
 
