@@ -43,14 +43,13 @@ import org.eclipse.core.runtime.ILog;
 import org.eclipse.core.runtime.IPath;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.Platform;
-import org.eclipse.core.runtime.SubMonitor;
+import org.eclipse.core.runtime.Status;
 import org.eclipse.core.variables.VariablesPlugin;
 import org.eclipse.debug.core.DebugPlugin;
 import org.eclipse.debug.core.ILaunch;
 import org.eclipse.debug.core.ILaunchConfiguration;
 import org.eclipse.debug.core.ILaunchManager;
 import org.eclipse.jface.dialogs.MessageDialog;
-import org.eclipse.lsp4e.LanguageServerPlugin;
 import org.eclipse.lsp4e.debug.DSPPlugin;
 import org.eclipse.lsp4e.debug.launcher.DSPLaunchDelegate;
 import org.eclipse.swt.widgets.Display;
@@ -161,77 +160,32 @@ public abstract class VSCodeJSDebugDelegate extends DSPLaunchDelegate {
 			return;
 		}
 
+		File file;
 		try {
 			URL fileURL = FileLocator.toFileURL(getClass().getResource(NODE_DEBUG_CMD));
-			File file = new File(fileURL.getPath());
-			int port = DebugAdapter.findFreePort();
-			File cwdFile = cwd == null || cwd.isBlank() ? new File(System.getProperty("user.dir")) : new File(cwd); //$NON-NLS-1$
-			Map<String, String> processEnv = new HashMap<>(System.getenv());
-			processEnv.put("DA_TEST_DISABLE_TELEMETRY", Boolean.TRUE.toString());
-			// The debug server binds the host given as argv[2] (default: "localhost").
-			// "localhost" may resolve to ::1 on some systems (e.g. certain CI agents),
-			// while the adapter's internal servers bind 127.0.0.1 explicitly, which
-			// breaks the debuggee's internal connections to the adapter and hangs
-			// debug launches. Bind 127.0.0.1 explicitly to keep everything IPv4.
-			DebugAdapter adapter = DebugAdapter.start(launch,
-					new String[] { NodeJSManager.getNodeJsLocation().getAbsolutePath(), file.getAbsolutePath(),
-							Integer.toString(port), "127.0.0.1" }, //$NON-NLS-1$
-					cwdFile, processEnv.entrySet().stream().map(entry -> entry.getKey() + '=' + entry.getValue())
-							.toArray(String[]::new),
-					port);
-			adapter.logErrorOutput();
-			String host = adapter.awaitListening(Duration.ofSeconds(10));
-			if (host == null) {
-				// Attaching with a null host falls back to the loopback address
-				ILog.get().warn("Debug adapter did not report a listening port in time, falling back to the loopback address. Adapter output so far: '" //$NON-NLS-1$
-						+ adapter.getOutput() + "'"); //$NON-NLS-1$
-			}
-
-			// The DSP attach + DAP handshake (LSP4E DSPDebugTarget.initialize) waits for
-			// the adapter's responses without any timeout of its own and only aborts
-			// when the progress monitor is canceled. Bound it with a watchdog so a
-			// non-answering debug adapter fails the launch visibly (with a thread dump
-			// and adapter state for diagnosis) instead of hanging the launch forever.
-			SubMonitor launchMonitor = SubMonitor.convert(monitor);
-			Thread watchdog = new Thread(() -> {
-				try {
-					Thread.sleep(Duration.ofMinutes(2).toMillis());
-				} catch (InterruptedException ex) {
-					return; // launch completed in time
-				}
-				if (!launchMonitor.isCanceled()) {
-					String outputSoFar = adapter.getOutput();
-					StringBuilder dump = new StringBuilder("Debug adapter launch did not complete within 2 minutes, canceling." //$NON-NLS-1$
-							+ " Debug adapter process alive: " + adapter.isAlive() //$NON-NLS-1$
-							+ ", output so far: '" + outputSoFar + "'.\n"); //$NON-NLS-1$ //$NON-NLS-2$
-					Thread.getAllStackTraces().forEach((thread, stack) -> {
-						dump.append('"').append(thread.getName()).append('"') //
-								.append(" state=").append(thread.getState()).append('\n'); //$NON-NLS-1$
-						for (StackTraceElement element : stack) {
-							dump.append("    at ").append(element).append('\n'); //$NON-NLS-1$
-						}
-					});
-					ILog.get().error(dump.toString());
-					System.err.println(dump);
-					launchMonitor.setCanceled(true);
-				}
-			}, "WWD debug launch watchdog"); //$NON-NLS-1$
-			watchdog.setDaemon(true);
-			watchdog.start();
+			file = new File(fileURL.getPath());
+		} catch (IOException ex) {
+			throw new CoreException(Status.error("Debug adapter not found.", ex)); //$NON-NLS-1$
+		}
+		int port = DebugAdapter.findFreePort();
+		File cwdFile = cwd == null || cwd.isBlank() ? new File(System.getProperty("user.dir")) : new File(cwd); //$NON-NLS-1$
+		// The debug server binds the host given as argv[2] (default: "localhost").
+		// "localhost" may resolve to ::1 on some systems (e.g. certain CI agents),
+		// while the adapter's internal servers bind 127.0.0.1 explicitly, which
+		// breaks the debuggee's internal connections to the adapter and hangs
+		// debug launches. Bind 127.0.0.1 explicitly to keep everything IPv4.
+		DebugAdapter adapter = DebugAdapter.start(launch, new String[] { NodeJSManager.getNodeJsLocation().getAbsolutePath(),
+				file.getAbsolutePath(), Integer.toString(port), DebugAdapter.HOST }, cwdFile);
+		adapter.awaitListening(monitor, Duration.ofSeconds(10));
+		adapter.connect(monitor, Duration.ofMinutes(2), handshakeMonitor -> {
 			DSPLaunchDelegateLaunchBuilder builder = new DSPLaunchDelegateLaunchBuilder(configuration, mode, launch,
-					launchMonitor);
-			builder.setAttachDebugAdapter(host, port);
+					handshakeMonitor);
+			builder.setAttachDebugAdapter(DebugAdapter.HOST, port);
 			builder.setMonitorDebugAdapter(configuration.getAttribute(DSPPlugin.ATTR_DSP_MONITOR_DEBUG_ADAPTER, false));
 			builder.setDspParameters(param);
-			try {
-				super.launch(builder);
-			} finally {
-				watchdog.interrupt();
-			}
-			adapter.terminateWithLaunch();
-		} catch (IOException ex) {
-			LanguageServerPlugin.logError(ex);
-		}
+			super.launch(builder);
+		});
+		adapter.terminateWithLaunch();
 	}
 
 	protected File computeRuntimeExecutable(ILaunchConfiguration configuration) {
