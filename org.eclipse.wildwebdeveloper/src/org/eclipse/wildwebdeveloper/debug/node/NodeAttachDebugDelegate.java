@@ -22,16 +22,12 @@ import java.util.Map;
 
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.FileLocator;
-import org.eclipse.core.runtime.ILog;
 import org.eclipse.core.runtime.IProgressMonitor;
-import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.core.variables.VariablesPlugin;
 import org.eclipse.debug.core.ILaunch;
 import org.eclipse.debug.core.ILaunchConfiguration;
-import org.eclipse.jface.dialogs.ErrorDialog;
 import org.eclipse.lsp4e.debug.DSPPlugin;
-import org.eclipse.swt.widgets.Display;
 import org.eclipse.wildwebdeveloper.debug.LaunchConstants;
 import org.eclipse.wildwebdeveloper.embedder.node.NodeJSManager;
 
@@ -68,28 +64,26 @@ public class NodeAttachDebugDelegate extends VSCodeJSDebugDelegate {
 		if (runtimeExecutable != null) {
 			param.put(RUNTIME_EXECUTABLE, runtimeExecutable.getAbsolutePath());
 		}
+		File file;
 		try {
 			URL fileURL = FileLocator.toFileURL(getClass().getResource(NODE_DEBUG_CMD));
-			File file = new File(fileURL.getPath());
-			int port = DebugAdapter.findFreePort();
-			DebugAdapter adapter = DebugAdapter.start(launch,
-					new String[] { runtimeExecutable.getAbsolutePath(), file.getAbsolutePath(), Integer.toString(port) },
-					new File(System.getProperty("user.dir")), new String[] { "DA_TEST_DISABLE_TELEMETRY=true" }, port); //$NON-NLS-1$ //$NON-NLS-2$
-			adapter.awaitListening(Duration.ofSeconds(3));
-
+			file = new File(fileURL.getPath());
+		} catch (IOException ex) {
+			throw new CoreException(Status.error("Debug adapter not found.", ex)); //$NON-NLS-1$
+		}
+		int port = DebugAdapter.findFreePort();
+		DebugAdapter adapter = DebugAdapter.start(launch, new String[] { runtimeExecutable.getAbsolutePath(),
+				file.getAbsolutePath(), Integer.toString(port), DebugAdapter.HOST }, new File(System.getProperty("user.dir"))); //$NON-NLS-1$
+		adapter.awaitListening(monitor, Duration.ofSeconds(10));
+		adapter.connect(monitor, Duration.ofMinutes(2), handshakeMonitor -> {
 			DSPLaunchDelegateLaunchBuilder builder = new DSPLaunchDelegateLaunchBuilder(configuration, mode, launch,
-					monitor);
-			builder.setAttachDebugAdapter("::1", port);
+					handshakeMonitor);
+			builder.setAttachDebugAdapter(DebugAdapter.HOST, port);
 			builder.setMonitorDebugAdapter(configuration.getAttribute(DSPPlugin.ATTR_DSP_MONITOR_DEBUG_ADAPTER, false));
 			builder.setDspParameters(param);
 			super.launch(builder);
-			adapter.terminateWithLaunch();
-		} catch (IOException e) {
-			IStatus errorStatus = Status.error(e.getMessage(), e);
-			ILog.get().log(errorStatus);
-			Display.getDefault().asyncExec(() -> ErrorDialog.openError(Display.getDefault().getActiveShell(), "Debug error", e.getMessage(), errorStatus)); //$NON-NLS-1$
-		}
-
+		});
+		adapter.terminateWithLaunch();
 	}
 
 }
