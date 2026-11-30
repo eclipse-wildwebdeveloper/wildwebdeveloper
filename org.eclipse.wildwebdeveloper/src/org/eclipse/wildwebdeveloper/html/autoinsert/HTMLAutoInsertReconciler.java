@@ -32,6 +32,7 @@ import org.eclipse.swt.widgets.Display;
 import org.eclipse.wildwebdeveloper.Activator;
 import org.eclipse.wildwebdeveloper.html.HTMLLanguageServerAPI;
 import org.eclipse.wildwebdeveloper.html.autoinsert.AutoInsertParams.AutoInsertKind;
+import org.eclipse.wildwebdeveloper.util.EditorSnapshot;
 
 /**
  * {@link IReconciler} implementation used to support auto close tags / auto
@@ -56,12 +57,13 @@ public class HTMLAutoInsertReconciler implements IReconciler {
 		if (event == null || viewer == null) {
 			return;
 		}
-		IDocument document = event.getDocument();
+		final ITextViewer currentViewer = viewer;
+		final IDocument document = event.getDocument();
 		if (document == null || event.getLength() != 0 || event.getText().length() != 1) {
 			return;
 		}
 
-		int offset = event.getOffset() + 1;
+		final int offset = event.getOffset() + 1;
 		char c = event.getText().charAt(0);
 		if (c != '>' && c != '/' && c != '=') {
 			return;
@@ -84,49 +86,42 @@ public class HTMLAutoInsertReconciler implements IReconciler {
 			break;
 		}
 
+		final EditorSnapshot snapshot = EditorSnapshot.of(currentViewer, document, offset);
+		final Display display = currentViewer.getTextWidget().getDisplay();
 		TextDocumentIdentifier identifier = new TextDocumentIdentifier(uri.toString());
 		
 		LanguageServers.forDocument(document).collectAll((_, ls) -> CompletableFuture.completedFuture(ls))
 				.thenAccept(lss -> lss.stream().filter(HTMLLanguageServerAPI.class::isInstance)
 						.map(HTMLLanguageServerAPI.class::cast).findAny().ifPresent(info -> {
-							// The document is bound with HTML language server, consumes the html/autoInsert
-							final Display display = viewer.getTextWidget().getDisplay();
-							CompletableFuture.supplyAsync(() -> {
+							CompletableFuture.runAsync(() -> {
 								try {
 									AutoInsertParams params = new AutoInsertParams();
 									params.setTextDocument(identifier);
 									params.setKind(autoInsertKind.name());
 									params.setPosition(LSPEclipseUtils.toPosition(offset, document));
 
-									// consumes html/autoInsert from HTML language server
-									info.autoInsert(params)
-											.thenAccept(r -> {
-												if (r != null) {
-													display.asyncExec(() -> {
-														try {
-															// we receive a text like
-															// $0</foo>
-															// $0 should be used for set the cursor.
-															String text = r.replace("$0", "").replace("$1", "");
-															int index = r.indexOf("$1");
-
-															int replaceLength = 0;
-															document.replace(offset, replaceLength, text);
-															if (index != -1) {
-																viewer.setSelectedRange(offset + index, 0);
-															}
-															// viewer.setSelectedRange(offset, c)
-														} catch (BadLocationException e) {
-															// Do nothing
-														}
-													});
-
+									info.autoInsert(params).thenAccept(r -> {
+										if (r != null) {
+											display.asyncExec(() -> {
+												if (viewer != currentViewer || !snapshot.isCurrent()) {
+													return;
+												}
+												try {
+													String text = r.replace("$0", "").replace("$1", "");
+													int index = r.indexOf("$1");
+													document.replace(offset, 0, text);
+													if (index != -1) {
+														currentViewer.setSelectedRange(offset + index, 0);
+													}
+												} catch (BadLocationException e) {
+													// Do nothing
 												}
 											});
+										}
+									});
 								} catch (BadLocationException e) {
 									// Do nothing
 								}
-								return null;
 							});
 						}));
 	}
