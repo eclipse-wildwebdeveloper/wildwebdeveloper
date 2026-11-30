@@ -160,6 +160,7 @@
 								<arg>--ignore-scripts</arg>
 								<arg>--install-strategy=hoisted</arg>
 								<arg>--force</arg>
+								<arg>--no-fund</arg>
 <!-- The actual verions for the LS and other dependency NPM Modules are to be set in  './package.json file',
 	which is used to install the dependencies -->
 							</arguments>
