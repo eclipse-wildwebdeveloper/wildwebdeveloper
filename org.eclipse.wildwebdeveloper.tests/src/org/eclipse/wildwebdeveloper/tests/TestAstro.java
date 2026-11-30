@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2025 Vegard IT GmbH and others.
+ * Copyright (c) 2025, 2026 Vegard IT GmbH and others.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -58,7 +58,7 @@ public class TestAstro {
       AllCleanRule.enableLogging();
 
       project = Utils.provisionTestProject("astro-app");
-      ProcessBuilder builder = NodeJSManager.prepareNPMProcessBuilder("install", "--no-bin-links", "--ignore-scripts").directory(project
+      ProcessBuilder builder = NodeJSManager.prepareNPMProcessBuilder("install", "--no-bin-links", "--ignore-scripts", "--no-fund").directory(project
          .getLocation().toFile());
       Process process = builder.start();
       System.out.println(builder.command().toString());
