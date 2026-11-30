@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2019, 2024 Red Hat Inc. and others.
+ * Copyright (c) 2019, 2026 Red Hat Inc. and others.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -12,6 +12,7 @@
  *******************************************************************************/
 package org.eclipse.wildwebdeveloper.tests;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.core.resources.IFile;
@@ -96,10 +97,39 @@ public class TestHTML {
         ITextEditor editor = (ITextEditor) IDE
                 .openEditor(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage(), file);
         IDocument document = editor.getDocumentProvider().getDocument(editor.getEditorInput());
+        editor.getSelectionProvider().setSelection(new TextSelection(document, 4, 0));
         document.replace(4, 0, ">");
+        editor.getSelectionProvider().setSelection(new TextSelection(document, 5, 0));
         assertTrue(
                 DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), 5000,
                         () -> "<foo></foo>".equals(document.get())),
                 "Autoclose not done");
+    }
+
+    @Test
+    public void autoCloseIgnoresStaleResponse() throws Exception {
+        final IProject project = ResourcesPlugin.getWorkspace().getRoot()
+                .getProject("testHTMLFile" + System.currentTimeMillis());
+        project.create(null);
+        project.open(null);
+        final IFile file = project.getFile("autoCloseStale.html");
+        file.create("<foo\n<bar".getBytes(), true, false, null);
+        ITextEditor editor = (ITextEditor) IDE
+                .openEditor(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage(), file);
+        IDocument document = editor.getDocumentProvider().getDocument(editor.getEditorInput());
+        final int end = document.getLength();
+        editor.getSelectionProvider().setSelection(new TextSelection(document, end, 0));
+        document.replace(end, 0, ">");
+        // moved away before the response can be processed on this thread
+        editor.getSelectionProvider().setSelection(new TextSelection(document, 0, 0));
+        // a second request, answered after the first one
+        editor.getSelectionProvider().setSelection(new TextSelection(document, 4, 0));
+        document.replace(4, 0, ">");
+        editor.getSelectionProvider().setSelection(new TextSelection(document, 5, 0));
+        assertTrue(
+                DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), 5000,
+                        () -> document.get().startsWith("<foo></foo>")),
+                "Autoclose not done");
+        assertFalse(document.get().contains("</bar>"), "Stale response was applied");
     }
 }
