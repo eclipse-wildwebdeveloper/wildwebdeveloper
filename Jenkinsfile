@@ -15,7 +15,7 @@ kind: Pod
 spec:
   containers:
   - name: container
-    image: docker.io/akurtakov/fedora-gtk3-mutter-java-node:f45-node26-libatomic
+    image: docker.io/akurtakov/fedora-gtk3-mutter-java-node:f45-node26-libatomic-1
     imagePullPolicy: IfNotPresent
     tty: true
     resources:
