@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2019 Red Hat Inc. and others.
+ * Copyright (c) 2019, 2026 Red Hat Inc. and others.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0 which is available at
@@ -241,7 +241,7 @@ public class TestDebug {
                     continue;
                 }
                 sb.append("PID ").append(process.pid()); //$NON-NLS-1$
-                process.info().command().ifPresent(c -> sb.append(" alive=").append(process.isAlive())); //$NON-NLS-1$
+                process.info().command().ifPresent(_ -> sb.append(" alive=").append(process.isAlive())); //$NON-NLS-1$
                 sb.append(": ").append(commandLine).append('\n'); //$NON-NLS-1$
                 try {
                     String environ = Files.readString(Path.of("/proc/" + process.pid() + "/environ")); //$NON-NLS-1$ //$NON-NLS-2$

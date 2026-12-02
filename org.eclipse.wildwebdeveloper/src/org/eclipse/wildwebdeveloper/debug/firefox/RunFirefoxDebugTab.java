@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2019 Red Hat Inc. and others.
+ * Copyright (c) 2019, 2026 Red Hat Inc. and others.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -35,7 +35,7 @@ public class RunFirefoxDebugTab extends AbstractRunHTMLDebugTab {
 		super.createControl(parent);
 		reloadOnChange = new Button(resComposite, SWT.CHECK);
 		reloadOnChange.setText(Messages.RunFirefoxDebugTab_ReloadOnChange); 
-		reloadOnChange.addSelectionListener(SelectionListener.widgetSelectedAdapter((e) -> {
+		reloadOnChange.addSelectionListener(SelectionListener.widgetSelectedAdapter((_) -> {
 			setDirty(true);
 			updateLaunchConfigurationDialog();
 		}));

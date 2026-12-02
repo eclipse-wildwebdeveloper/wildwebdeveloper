@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2020 Red Hat Inc. and others.
+ * Copyright (c) 2020, 2026 Red Hat Inc. and others.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -58,7 +58,7 @@ public class NodeAttachDebugTab extends AttachTab {
 		indentFactory.applyTo(remoteRootLabel);
 		remoteRootText = new Text(rootMapComposite, SWT.BORDER);
 		remoteRootText.setLayoutData(new GridData(SWT.FILL, SWT.DEFAULT, true, false, 2, 1));
-		remoteRootText.addModifyListener(e -> {
+		remoteRootText.addModifyListener(_ -> {
 			setDirty(true);
 			updateLaunchConfigurationDialog();
 		});
@@ -69,7 +69,7 @@ public class NodeAttachDebugTab extends AttachTab {
 		localRootText.setLayoutData(new GridData(SWT.FILL, SWT.DEFAULT, true, false));
 		Button browseLocalButton = new Button(rootMapComposite, SWT.PUSH);
 		browseLocalButton.setText(Messages.AbstractRunHTMLDebugTab_browse);
-		browseLocalButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		browseLocalButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			DirectoryDialog directoryDialog = new DirectoryDialog(browseLocalButton.getShell());
 			directoryDialog.setText(Messages.NodeAttach_localRoot);
 			String selectedDirString = directoryDialog.open();
@@ -81,7 +81,7 @@ public class NodeAttachDebugTab extends AttachTab {
 		invalidDirectoryDecoration.setImage(FieldDecorationRegistry.getDefault().getFieldDecoration(FieldDecorationRegistry.DEC_WARNING).getImage());
 		invalidDirectoryDecoration.setDescriptionText(Messages.NodeAttach_invalidLocalRootDirectory);
 		invalidDirectoryDecoration.hide();
-		localRootText.addModifyListener(e -> {
+		localRootText.addModifyListener(_ -> {
 			if (!localRootText.getText().isEmpty() && !new File(localRootText.getText()).isDirectory()) {
 				invalidDirectoryDecoration.show();
 				setWarningMessage(Messages.NodeAttach_invalidLocalRootDirectory);

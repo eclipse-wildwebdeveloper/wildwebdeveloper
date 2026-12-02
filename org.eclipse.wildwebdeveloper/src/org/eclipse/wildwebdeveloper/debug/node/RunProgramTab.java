@@ -83,7 +83,7 @@ public class RunProgramTab extends AbstractLaunchConfigurationTab {
 		FieldDecoration fieldDecoration = FieldDecorationRegistry.getDefault().getFieldDecoration(
 				FieldDecorationRegistry.DEC_ERROR);
 		decoration.setImage(fieldDecoration.getImage());
-		this.programPathText.addModifyListener(event -> {
+		this.programPathText.addModifyListener(_ -> {
 			setDirty(true);
 			File file;
 			try {
@@ -128,7 +128,7 @@ public class RunProgramTab extends AbstractLaunchConfigurationTab {
 		// Workspace button for program
 		var programWorkspaceButton = new Button(programButtons, SWT.PUSH);
 		programWorkspaceButton.setText(Messages.AbstractRunHTMLDebugTab_browse_workspace);
-		programWorkspaceButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(event -> {
+		programWorkspaceButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			var dialog = new ElementTreeSelectionDialog(resComposite.getShell(), new WorkbenchLabelProvider(),
 					new WorkbenchContentProvider());
 			dialog.setTitle(Messages.RunProgramTab_program);
@@ -160,7 +160,7 @@ public class RunProgramTab extends AbstractLaunchConfigurationTab {
 		// Filesystem button for program
 		var programFilesystemButton = new Button(programButtons, SWT.PUSH);
 		programFilesystemButton.setText(Messages.AbstractRunHTMLDebugTab_browse);
-		programFilesystemButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		programFilesystemButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			var filePathDialog = new FileDialog(resComposite.getShell());
 			filePathDialog.setFilterPath(ResourcesPlugin.getWorkspace().getRoot().getLocation().toString());
 			String path = filePathDialog.open();
@@ -172,7 +172,7 @@ public class RunProgramTab extends AbstractLaunchConfigurationTab {
 		// Variables button for program
 		var programVariablesButton = new Button(programButtons, SWT.PUSH);
 		programVariablesButton.setText(Messages.AbstractRunHTMLDebugTab_variables);
-		programVariablesButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(event -> {
+		programVariablesButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			var dialog = new StringVariableSelectionDialog(resComposite.getShell());
 			if (dialog.open() == IDialogConstants.OK_ID) {
 				String expr = dialog.getVariableExpression();
@@ -185,7 +185,7 @@ public class RunProgramTab extends AbstractLaunchConfigurationTab {
 		new Label(resComposite, SWT.NONE).setText(Messages.RunProgramTab_argument);
 		this.argumentsText = new Text(resComposite, SWT.BORDER);
 		this.argumentsText.setLayoutData(new GridData(SWT.FILL, SWT.DEFAULT, true, false));
-		this.argumentsText.addModifyListener(e -> {
+		this.argumentsText.addModifyListener(_ -> {
 			setDirty(true);
 			updateLaunchConfigurationDialog();
 		});
@@ -201,7 +201,7 @@ public class RunProgramTab extends AbstractLaunchConfigurationTab {
 		workingGL.marginWidth = 0;
 		this.workingDirectoryText = new Text(workingComposite, SWT.BORDER);
 		this.workingDirectoryText.setLayoutData(new GridData(SWT.FILL, SWT.DEFAULT, true, false));
-		this.workingDirectoryText.addModifyListener(e -> {
+		this.workingDirectoryText.addModifyListener(_ -> {
 			setDirty(true);
 			updateLaunchConfigurationDialog();
 		});
@@ -218,7 +218,7 @@ public class RunProgramTab extends AbstractLaunchConfigurationTab {
 		// Workspace button for working directory
 		var workingDirWorkspaceButton = new Button(workingButtons, SWT.PUSH);
 		workingDirWorkspaceButton.setText(Messages.AbstractRunHTMLDebugTab_browse_workspace);
-		workingDirWorkspaceButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(event -> {
+		workingDirWorkspaceButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			var dialog = new ElementTreeSelectionDialog(resComposite.getShell(), new WorkbenchLabelProvider(),
 					new WorkbenchContentProvider());
 			dialog.setTitle(Messages.RunProgramTab_workingDirectory);
@@ -250,7 +250,7 @@ public class RunProgramTab extends AbstractLaunchConfigurationTab {
 		// Filesystem button for working directory
 		var workingDirFilesystemButton = new Button(workingButtons, SWT.PUSH);
 		workingDirFilesystemButton.setText(Messages.AbstractRunHTMLDebugTab_browse);
-		workingDirFilesystemButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		workingDirFilesystemButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			DirectoryDialog workingDirectoryDialog = new DirectoryDialog(resComposite.getShell());
 			workingDirectoryDialog.setFilterPath(workingDirectoryText.getText());
 			String path = workingDirectoryDialog.open();
@@ -262,7 +262,7 @@ public class RunProgramTab extends AbstractLaunchConfigurationTab {
 		// Variables button for working directory
 		var workingDirVariablesButton = new Button(workingButtons, SWT.PUSH);
 		workingDirVariablesButton.setText(Messages.AbstractRunHTMLDebugTab_variables);
-		workingDirVariablesButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(event -> {
+		workingDirVariablesButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			var dialog = new StringVariableSelectionDialog(resComposite.getShell());
 			if (dialog.open() == IDialogConstants.OK_ID) {
 				String expr = dialog.getVariableExpression();

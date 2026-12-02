@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2018, 2024 Red Hat Inc. and others.
+ * Copyright (c) 2018, 2026 Red Hat Inc. and others.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -196,7 +196,7 @@ public abstract class VSCodeJSDebugDelegate extends DSPLaunchDelegate {
 			// several stream monitor callbacks, so the output is accumulated and the
 			// whole buffer is parsed on every callback instead of each chunk alone.
 			StringBuilder adapterOutput = new StringBuilder();
-			vscodeJsDebugIProcess.getStreamsProxy().getOutputStreamMonitor().addListener((text, mon) -> {
+			vscodeJsDebugIProcess.getStreamsProxy().getOutputStreamMonitor().addListener((text, _) -> {
 				if (text == null || text.isEmpty()) {
 					return;
 				}
@@ -217,7 +217,7 @@ public abstract class VSCodeJSDebugDelegate extends DSPLaunchDelegate {
 			});
 			// Surface the debug adapter's stderr in the error log: it is otherwise only
 			// visible in the consoles and makes remote/troubleshooted launches hard to diagnose.
-			vscodeJsDebugIProcess.getStreamsProxy().getErrorStreamMonitor().addListener((text, mon) -> {
+			vscodeJsDebugIProcess.getStreamsProxy().getErrorStreamMonitor().addListener((text, _) -> {
 				if (text != null && !text.isEmpty()) {
 					ILog.get().warn("Debug adapter (stderr): " + text.trim()); //$NON-NLS-1$
 					System.err.println("Debug adapter (stderr): " + text.trim()); //$NON-NLS-1$
@@ -430,7 +430,7 @@ public abstract class VSCodeJSDebugDelegate extends DSPLaunchDelegate {
 							if (!(file.exists() && file.isAccessible())) {
 								IFile[] result = new IFile[1];
 								try {
-									ws.run((IWorkspaceRunnable) monitor -> {
+									ws.run((IWorkspaceRunnable) _ -> {
 										result[0] = null;
 										try {
 											createContainers(file);

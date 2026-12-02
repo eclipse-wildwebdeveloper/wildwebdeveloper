@@ -185,7 +185,7 @@ public class XMLAutoInsertReconciler implements IReconciler {
 	 * Returns the XML language server bound to the given document, if any.
 	 */
 	private static CompletableFuture<Optional<XMLLanguageServerAPI>> findXMLLanguageServer(IDocument doc) {
-		return LanguageServers.forDocument(doc).collectAll((w, ls) -> CompletableFuture.completedFuture(ls))
+		return LanguageServers.forDocument(doc).collectAll((_, ls) -> CompletableFuture.completedFuture(ls))
 				.thenApply(lss -> lss.stream().filter(XMLLanguageServerAPI.class::isInstance)
 						.map(XMLLanguageServerAPI.class::cast).findAny());
 	}

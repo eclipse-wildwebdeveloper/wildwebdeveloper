@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2019, 2023 Red Hat Inc. and others.
+ * Copyright (c) 2019, 2026 Red Hat Inc. and others.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -72,7 +72,7 @@ public class TestTypeScript {
 
 		List<LanguageServer> languageServers = new ArrayList<>();
 		LanguageServers.forDocument(document).withCapability(ServerCapabilities::getHoverProvider)
-				.collectAll((w, ls) -> CompletableFuture.completedFuture(ls)).thenAccept(languageServers::addAll)
+				.collectAll((_, ls) -> CompletableFuture.completedFuture(ls)).thenAccept(languageServers::addAll)
 				.get(500, TimeUnit.MILLISECONDS);
 		assertFalse(languageServers.isEmpty());
 

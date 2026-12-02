@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2019, 2022 Red Hat Inc. and others.
+ * Copyright (c) 2019, 2026 Red Hat Inc. and others.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -48,7 +48,7 @@ public class AttachTab extends AbstractLaunchConfigurationTab {
 		new Label(resComposite, SWT.NONE).setText(Messages.AttachTab_address);
 		this.addressText = new Text(resComposite, SWT.BORDER);
 		this.addressText.setLayoutData(new GridData(SWT.FILL, SWT.DEFAULT, true, false));
-		this.addressText.addModifyListener(event -> {
+		this.addressText.addModifyListener(_ -> {
 			setDirty(true);
 			updateLaunchConfigurationDialog();
 		});
@@ -56,7 +56,7 @@ public class AttachTab extends AbstractLaunchConfigurationTab {
 		this.portSpinner = new Spinner(resComposite, SWT.BORDER);
 		this.portSpinner.setMinimum(0);
 		this.portSpinner.setMaximum(65535);
-		this.portSpinner.addModifyListener(e -> {
+		this.portSpinner.addModifyListener(_ -> {
 			setDirty(true);
 			updateLaunchConfigurationDialog();
 		});

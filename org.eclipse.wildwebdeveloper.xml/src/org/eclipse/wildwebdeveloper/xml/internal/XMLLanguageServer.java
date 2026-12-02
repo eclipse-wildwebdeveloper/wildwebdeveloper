@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2019, 2023 Red Hat Inc. and others.
+ * Copyright (c) 2019, 2026 Red Hat Inc. and others.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -89,7 +89,7 @@ public class XMLLanguageServer extends ProcessStreamConnectionProvider {
 			.getDefinition(XML_LANGUAGE_SERVER_ID);
 	
 	private final IPropertyChangeListener psListener = event -> {
-		XMLPreferenceServerConstants.getLemminxPreference(event).ifPresent(pref -> {
+		XMLPreferenceServerConstants.getLemminxPreference(event).ifPresent(_ -> {
 			Map<String, Object> config = mergeCustomInitializationOptions(
 					extensionJarRegistry.getInitiatizationOptions());
 
@@ -98,7 +98,7 @@ public class XMLLanguageServer extends ProcessStreamConnectionProvider {
 					Collections.singletonMap(XML_KEY, ((Map) config.get(SETTINGS_KEY)).get(XML_KEY)));
 
 			LanguageServers.forProject(null).withPreferredServer(lemminxDefinition).excludeInactive()
-					.collectAll((w, ls) -> CompletableFuture.completedFuture(ls)).thenAccept(
+					.collectAll((_, ls) -> CompletableFuture.completedFuture(ls)).thenAccept(
 							lss -> lss.stream().forEach(ls -> ls.getWorkspaceService().didChangeConfiguration(params)));
 		});
 	};

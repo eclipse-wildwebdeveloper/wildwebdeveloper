@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2023 Dawid Pakuła and others.
+ * Copyright (c) 2023, 2026 Dawid Pakuła and others.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -95,13 +95,13 @@ public class VueLanguageServer extends ProcessStreamConnectionProvider {
 		Object args = params.length > 2 ? params[2] : null;
 
 		LanguageServers.forProject(LSPEclipseUtils.findResourceFor(rootURI).getProject())
-				.collectAll((w, ls) -> CompletableFuture.completedFuture(ls)).thenAccept((lss) -> {
+				.collectAll((_, ls) -> CompletableFuture.completedFuture(ls)).thenAccept((lss) -> {
 					lss.stream().filter(JSTSLanguageServerAPI.class::isInstance).map(JSTSLanguageServerAPI.class::cast)
 							.findAny().ifPresent(jsts -> {
 								jsts.getWorkspaceService()
 										.executeCommand(new ExecuteCommandParams(JSTSLanguageServerAPI.TS_REQUEST_COMMAND,
 												Arrays.asList(new Object[] { commandId, args, new ExecuteInfo() })))
-										.whenComplete((result, e) -> {
+										.whenComplete((result, _) -> {
 											Object body = null;
 											if (result instanceof Map) {
 												body = ((Map<?, ?>)result).get("body");

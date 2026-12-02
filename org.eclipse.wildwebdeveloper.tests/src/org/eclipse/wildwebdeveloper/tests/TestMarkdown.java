@@ -85,7 +85,7 @@ class TestMarkdown {
 		final var lastFuture = new AtomicReference<CompletableFuture<DocumentDiagnosticReport>>();
 
 		final Object textDocumentService = Proxy.newProxyInstance(TestMarkdown.class.getClassLoader(),
-				new Class[] { org.eclipse.lsp4j.services.TextDocumentService.class }, (proxy, method, args) -> {
+				new Class[] { org.eclipse.lsp4j.services.TextDocumentService.class }, (_, method, args) -> {
 					if ("diagnostic".equals(method.getName()) && args != null && args.length == 1
 							&& args[0] instanceof DocumentDiagnosticParams) {
 						calls.incrementAndGet();
@@ -99,7 +99,7 @@ class TestMarkdown {
 					return null;
 				});
 
-		final InvocationHandler serverHandler = (proxy, method, args) -> (switch (method.getName()) {
+		final InvocationHandler serverHandler = (_, method, _) -> (switch (method.getName()) {
 			case "getTextDocumentService" -> textDocumentService;
 			case "getWorkspaceService" -> null;
 			case "initialize", "shutdown" -> CompletableFuture.completedFuture(null);
@@ -204,7 +204,7 @@ class TestMarkdown {
 			}
 		};
 		workspace.addResourceChangeListener(listener, IResourceChangeEvent.POST_CHANGE);
-		final var notificationJob = Job.create("Hold a resource change notification", monitor -> {
+		final var notificationJob = Job.create("Hold a resource change notification", _ -> {
 			otherMarker.setAttribute(IMarker.MESSAGE, "Trigger POST_CHANGE");
 		});
 		try {

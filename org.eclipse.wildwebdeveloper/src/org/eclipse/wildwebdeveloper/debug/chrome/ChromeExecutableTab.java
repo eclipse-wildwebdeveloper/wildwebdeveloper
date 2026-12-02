@@ -62,7 +62,7 @@ public class ChromeExecutableTab extends AbstractLaunchConfigurationTab {
 		proposals.add(""); //$NON-NLS-1$
 		proposals.addAll(BrowserManager.getInstance().getWebBrowsers().stream().filter(ChromeExecutableTab::isChrome).toList());
 		browserToUse.setInput(proposals);
-		browserToUse.addPostSelectionChangedListener(e -> {
+		browserToUse.addPostSelectionChangedListener(_ -> {
 			setDirty(true);
 			updateLaunchConfigurationDialog();
 		});
@@ -70,7 +70,7 @@ public class ChromeExecutableTab extends AbstractLaunchConfigurationTab {
 		Link link = new Link(res, SWT.NONE);
 		link.setLayoutData(new GridData(SWT.FILL, SWT.DEFAULT, true, false, 2, 1));
 		link.setText(Messages.ChromeAttachTab_browserPreferences);
-		link.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		link.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			Dialog dialog = PreferencesUtil.createPreferenceDialogOn(link.getShell(), "org.eclipse.ui.browser.preferencePage", null, null); //$NON-NLS-1$
 			dialog.open();
 			List<IBrowserDescriptor> previous = proposals.stream().filter(IBrowserDescriptor.class::isInstance).map(IBrowserDescriptor.class::cast).toList();

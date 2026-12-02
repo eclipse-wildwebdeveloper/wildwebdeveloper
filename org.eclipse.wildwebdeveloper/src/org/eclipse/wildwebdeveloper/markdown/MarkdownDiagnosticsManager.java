@@ -201,7 +201,7 @@ public final class MarkdownDiagnosticsManager {
 
 					// Compare-editor input replacement can dispose buffers on the UI thread while a
 					// resource notification owns the workspace. Never wait for marker writes here.
-					scheduleMarkerUpdate(file, "Clear Markdown diagnostics", monitor -> {
+					scheduleMarkerUpdate(file, "Clear Markdown diagnostics", _ -> {
 						// A delayed close must not erase markers belonging to a reopened buffer.
 						if (file.isAccessible() && getSharedBuffer(file) == null)
 							clearMarkers(file);
@@ -398,7 +398,7 @@ public final class MarkdownDiagnosticsManager {
 		if (report == null || !report.isLeft())
 			return CompletableFuture.completedFuture(null);
 
-		return scheduleMarkerUpdate(file, "Update Markdown diagnostics", monitor -> {
+		return scheduleMarkerUpdate(file, "Update Markdown diagnostics", _ -> {
 			// Check at execution time: a queued response must not outlive its buffer
 			// session.
 			// Null still permits explicit pulls for unopened files without creating an
@@ -510,7 +510,7 @@ public final class MarkdownDiagnosticsManager {
 					.withPreferredServer(
 							LanguageServersRegistry.getInstance().getDefinition(MarkdownLanguageServer.MARKDOWN_LANGUAGE_SERVER_ID))
 					.excludeInactive()
-					.collectAll((w, ls) -> CompletableFuture.completedFuture(ls))
+					.collectAll((_, ls) -> CompletableFuture.completedFuture(ls))
 					.thenAccept(lss -> lss.forEach(ls -> refreshFile(file, ls, buffer, false)));
 		} catch (final Exception ex) {
 			ILog.get().warn(ex.getMessage(), ex);
@@ -526,7 +526,7 @@ public final class MarkdownDiagnosticsManager {
 
 		// Include language server identity so de-duping does not hide refreshes across different server instances.
 		final String key = file.getFullPath().toString() + "@" + System.identityHashCode(languageServer);
-		final var refresh = IN_FLIGHT_REFRESHES.compute(key, (k, existing) -> {
+		final var refresh = IN_FLIGHT_REFRESHES.compute(key, (_, existing) -> {
 			// Reopening must bypass an old session's request even while that request is pending.
 			if (existing != null && existing.buffer() == requestBuffer && !existing.completion().isDone()) {
 				// A server invalidation needs fresh diagnostics after the current request. Parser calls can
@@ -552,7 +552,7 @@ public final class MarkdownDiagnosticsManager {
 		});
 		// Register outside compute: an already-completed response must not recursively update the map.
 		// Conditional removal protects newer sessions and lets only one caller start the coalesced follow-up.
-		return refresh.completion().whenComplete((v, ex) -> {
+		return refresh.completion().whenComplete((_, _) -> {
 			if (IN_FLIGHT_REFRESHES.remove(key, refresh) && refresh.invalidated().get()) {
 				// Reuse the captured buffer so the entry check discards invalidations after close/reopen.
 				refreshFile(file, languageServer, requestBuffer, false);

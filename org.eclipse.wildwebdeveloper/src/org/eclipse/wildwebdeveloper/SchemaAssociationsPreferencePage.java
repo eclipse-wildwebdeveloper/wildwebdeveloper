@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2020 EclipseSource and others.
+ * Copyright (c) 2020, 2026 EclipseSource and others.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -61,7 +61,7 @@ public class SchemaAssociationsPreferencePage extends PreferencePage implements 
 		Link pageTitle = new Link(parent, SWT.NONE);
 		pageTitle.setLayoutData(new GridData(SWT.FILL));
 		pageTitle.setText(SchemaAssociationsMessages.SchemaAssociations_PreferencePage_title);
-		pageTitle.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		pageTitle.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			if (getContainer() instanceof IWorkbenchPreferenceContainer prefContainer) {
 				prefContainer.openPage("org.eclipse.ui.preferencePages.ContentTypes", null);
 			}
@@ -88,7 +88,7 @@ public class SchemaAssociationsPreferencePage extends PreferencePage implements 
 
 		Button addButton = new Button(buttonsBar, SWT.PUSH);
 		addButton.setText(SchemaAssociationsMessages.Add);
-		addButton.addListener(SWT.Selection, event -> {
+		addButton.addListener(SWT.Selection, _ -> {
 			SchemaAssociationDialog dialog = new SchemaAssociationDialog(parent.getShell(), getSchemaAssociations());
 			dialog.create();
 			if (dialog.open() == Window.OK) {
@@ -101,7 +101,7 @@ public class SchemaAssociationsPreferencePage extends PreferencePage implements 
 
 		Button editButton = new Button(buttonsBar, SWT.PUSH);
 		editButton.setText(SchemaAssociationsMessages.Edit);
-		editButton.addListener(SWT.Selection, event -> {
+		editButton.addListener(SWT.Selection, _ -> {
 			TableItem[] selection = schemaTable.getSelection();
 			if (selection.length == 0) {
 				return;
@@ -122,7 +122,7 @@ public class SchemaAssociationsPreferencePage extends PreferencePage implements 
 
 		Button removeButton = new Button(buttonsBar, SWT.PUSH);
 		removeButton.setText(SchemaAssociationsMessages.Remove);
-		removeButton.addListener(SWT.Selection, event -> {
+		removeButton.addListener(SWT.Selection, _ -> {
 			if (schemaTable.getSelectionCount() > 0) {
 				schemaTable.remove(schemaTable.getSelectionIndex());
 			}
