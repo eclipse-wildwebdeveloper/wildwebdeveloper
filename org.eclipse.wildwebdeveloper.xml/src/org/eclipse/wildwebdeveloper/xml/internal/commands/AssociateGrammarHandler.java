@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2022 2023 Red Hat Inc. and others.
+ * Copyright (c) 2022, 2026 Red Hat Inc. and others.
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
  * which is available at https://www.eclipse.org/legal/epl-2.0/
@@ -91,7 +91,7 @@ public class AssociateGrammarHandler extends LSPCommandHandler {
 			ExecuteCommandOptions executeCommandProvider = serverCapabilities.getExecuteCommandProvider();
 			return Either.forLeft(
 					executeCommandProvider != null ? executeCommandProvider.getCommands().contains(commandId) : false);
-		}).excludeInactive().collectAll((w, ls) -> CompletableFuture.completedFuture(ls))
+		}).excludeInactive().collectAll((_, ls) -> CompletableFuture.completedFuture(ls))
 				.thenAccept(commandHandlers::addAll).get(100, TimeUnit.MILLISECONDS);
 
 		if (commandHandlers.size() == 1) {

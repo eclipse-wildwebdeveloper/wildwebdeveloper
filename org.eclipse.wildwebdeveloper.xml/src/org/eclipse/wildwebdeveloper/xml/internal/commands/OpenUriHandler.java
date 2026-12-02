@@ -58,7 +58,7 @@ public class OpenUriHandler extends LSPCommandHandler {
 				String entryPath = url.getPath();
 				String entryName = entryPath.substring(entryPath.lastIndexOf('/') + 1);
 				// Read JAR bytes in a background Job to avoid blocking the workbench thread.
-				Job.create("Opening " + entryName, _monitor -> {
+				Job.create("Opening " + entryName, _ -> {
 					try {
 						byte[] content;
 						try (InputStream in = url.openStream()) {

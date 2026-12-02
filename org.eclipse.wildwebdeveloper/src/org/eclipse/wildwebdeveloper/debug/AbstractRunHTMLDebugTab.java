@@ -92,7 +92,7 @@ public abstract class AbstractRunHTMLDebugTab extends AbstractLaunchConfiguratio
 		fileRadio = createRadioButton(resComposite, Messages.FirefoxDebugTab_File);
 		fileRadio.setToolTipText(Messages.AbstractRunHTMLDebugTab_fileRadioToolTip);
 		fileRadio.setLayoutData(new GridData(SWT.DEFAULT, SWT.DEFAULT, false, false));
-		fileRadio.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		fileRadio.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			urlText.setEnabled(false);
 			webRootText.setEnabled(false);
 			webRootProjectSelectButton.setEnabled(false);
@@ -120,7 +120,7 @@ public abstract class AbstractRunHTMLDebugTab extends AbstractLaunchConfiguratio
 		FieldDecoration fieldDecoration = FieldDecorationRegistry.getDefault()
 				.getFieldDecoration(FieldDecorationRegistry.DEC_ERROR);
 		fileDecoration.setImage(fieldDecoration.getImage());
-		this.programPathText.addModifyListener(event -> {
+		this.programPathText.addModifyListener(_ -> {
 			validateProgramPathAndURL();
 			updateLaunchConfigurationDialog();
 		});
@@ -135,7 +135,7 @@ public abstract class AbstractRunHTMLDebugTab extends AbstractLaunchConfiguratio
 
 		programWorkspaceSelectButton = new Button(programButtons, SWT.PUSH);
 		programWorkspaceSelectButton.setText(Messages.AbstractRunHTMLDebugTab_browse_workspace);
-		programWorkspaceSelectButton.addSelectionListener(widgetSelectedAdapter(e -> {
+		programWorkspaceSelectButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 			ElementTreeSelectionDialog dialog = new ElementTreeSelectionDialog(getShell(), new WorkbenchLabelProvider(),
 					new WorkbenchContentProvider());
 			dialog.setTitle(Messages.RunProgramTab_program);
@@ -166,7 +166,7 @@ public abstract class AbstractRunHTMLDebugTab extends AbstractLaunchConfiguratio
 
 		filePath = new Button(programButtons, SWT.PUSH);
 		filePath.setText(Messages.AbstractRunHTMLDebugTab_browse);
-		filePath.addSelectionListener(SelectionListener.widgetSelectedAdapter((e) -> {
+		filePath.addSelectionListener(SelectionListener.widgetSelectedAdapter((_) -> {
 			FileDialog filePathDialog = new FileDialog(resComposite.getShell());
 			filePathDialog.setFilterPath(ResourcesPlugin.getWorkspace().getRoot().getLocation().toString());
 			filePathDialog.setText("Select a .html file to debug"); //$NON-NLS-1$
@@ -178,7 +178,7 @@ public abstract class AbstractRunHTMLDebugTab extends AbstractLaunchConfiguratio
 
 		programVariablesButton = new Button(programButtons, SWT.PUSH);
 		programVariablesButton.setText(Messages.AbstractRunHTMLDebugTab_variables);
-		programVariablesButton.addSelectionListener(widgetSelectedAdapter(e -> {
+		programVariablesButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 			var dialog = new StringVariableSelectionDialog(getShell());
 			if (dialog.open() == IDialogConstants.OK_ID) {
 				String expr = dialog.getVariableExpression();
@@ -191,7 +191,7 @@ public abstract class AbstractRunHTMLDebugTab extends AbstractLaunchConfiguratio
 		urlRadio = createRadioButton(resComposite, "URL: ");
 		urlRadio.setToolTipText(Messages.RunFirefoxDebugTab_URL_Note);
 		urlRadio.setLayoutData(new GridData(SWT.DEFAULT, SWT.DEFAULT, false, false));
-		urlRadio.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		urlRadio.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			programPathText.setEnabled(false);
 			filePath.setEnabled(false);
 			programWorkspaceSelectButton.setEnabled(false);
@@ -210,7 +210,7 @@ public abstract class AbstractRunHTMLDebugTab extends AbstractLaunchConfiguratio
 		urlText.setLayoutData(urlTextGD);
 		urlDecoration = new ControlDecoration(urlText, SWT.TOP | SWT.LEFT);
 		urlDecoration.setImage(fieldDecoration.getImage());
-		urlText.addModifyListener(e -> {
+		urlText.addModifyListener(_ -> {
 			validateProgramPathAndURL();
 			updateLaunchConfigurationDialog();
 		});
@@ -229,7 +229,7 @@ public abstract class AbstractRunHTMLDebugTab extends AbstractLaunchConfiguratio
 		webRootText.setLayoutData(new GridData(SWT.FILL, SWT.DEFAULT, true, false));
 		webRootDecoration = new ControlDecoration(webRootText, SWT.TOP | SWT.LEFT);
 		webRootDecoration.setImage(fieldDecoration.getImage());
-		webRootText.addModifyListener(e -> {
+		webRootText.addModifyListener(_ -> {
 			validateProgramPathAndURL();
 			updateLaunchConfigurationDialog();
 		});
@@ -243,7 +243,7 @@ public abstract class AbstractRunHTMLDebugTab extends AbstractLaunchConfiguratio
 
 		webRootProjectSelectButton = new Button(webRootButtons, SWT.PUSH);
 		webRootProjectSelectButton.setText(Messages.AbstractRunHTMLDebugTab_browse_workspace);
-		webRootProjectSelectButton.addSelectionListener(widgetSelectedAdapter(e -> {
+		webRootProjectSelectButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 			ElementTreeSelectionDialog dialog = new ElementTreeSelectionDialog(getShell(), new WorkbenchLabelProvider(),
 					new WorkbenchContentProvider());
 			dialog.setTitle(Messages.AbstractRunHTMLDebugTab_select_webroot);
@@ -277,7 +277,7 @@ public abstract class AbstractRunHTMLDebugTab extends AbstractLaunchConfiguratio
 		}));
 		webRootFilesystemSelectButton = new Button(webRootButtons, SWT.PUSH);
 		webRootFilesystemSelectButton.setText(Messages.AbstractRunHTMLDebugTab_browse);
-		webRootFilesystemSelectButton.addSelectionListener(SelectionListener.widgetSelectedAdapter((e) -> {
+		webRootFilesystemSelectButton.addSelectionListener(SelectionListener.widgetSelectedAdapter((_) -> {
 			DirectoryDialog directoryDialog = new DirectoryDialog(resComposite.getShell());
 			directoryDialog.setFilterPath(ResourcesPlugin.getWorkspace().getRoot().getLocation().toString());
 			directoryDialog.setText(Messages.AbstractRunHTMLDebugTab_select_webroot);
@@ -289,7 +289,7 @@ public abstract class AbstractRunHTMLDebugTab extends AbstractLaunchConfiguratio
 
 		webRootVariablesButton = new Button(webRootButtons, SWT.PUSH);
 		webRootVariablesButton.setText(Messages.AbstractRunHTMLDebugTab_variables);
-		webRootVariablesButton.addSelectionListener(widgetSelectedAdapter(e -> {
+		webRootVariablesButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 			var dialog = new StringVariableSelectionDialog(getShell());
 			if (dialog.open() == IDialogConstants.OK_ID) {
 				String expr = dialog.getVariableExpression();
@@ -304,7 +304,7 @@ public abstract class AbstractRunHTMLDebugTab extends AbstractLaunchConfiguratio
 		GridData argsGD = new GridData(SWT.FILL, SWT.DEFAULT, true, false);
 		argsGD.horizontalSpan = 3;
 		this.argumentsText.setLayoutData(argsGD);
-		this.argumentsText.addModifyListener(e -> {
+		this.argumentsText.addModifyListener(_ -> {
 			setDirty(true);
 			updateLaunchConfigurationDialog();
 		});
@@ -320,7 +320,7 @@ public abstract class AbstractRunHTMLDebugTab extends AbstractLaunchConfiguratio
 		workingComposite.setLayout(workingGL);
 		this.workingDirectoryText = new Text(workingComposite, SWT.BORDER);
 		this.workingDirectoryText.setLayoutData(new GridData(SWT.FILL, SWT.DEFAULT, true, false));
-		this.workingDirectoryText.addModifyListener(e -> {
+		this.workingDirectoryText.addModifyListener(_ -> {
 			setDirty(true);
 			updateLaunchConfigurationDialog();
 		});
@@ -335,7 +335,7 @@ public abstract class AbstractRunHTMLDebugTab extends AbstractLaunchConfiguratio
 
 		var workingDirectoryWorkspaceButton = new Button(workingButtons, SWT.PUSH);
 		workingDirectoryWorkspaceButton.setText(Messages.AbstractRunHTMLDebugTab_browse_workspace);
-		workingDirectoryWorkspaceButton.addSelectionListener(widgetSelectedAdapter(e -> {
+		workingDirectoryWorkspaceButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 			var dialog = new ElementTreeSelectionDialog(getShell(), new WorkbenchLabelProvider(), new WorkbenchContentProvider());
 			dialog.setTitle(Messages.RunProgramTab_workingDirectory);
 			dialog.setMessage(Messages.RunProgramTab_workingDirectory);
@@ -366,7 +366,7 @@ public abstract class AbstractRunHTMLDebugTab extends AbstractLaunchConfiguratio
 
 		var workingDirectoryButton = new Button(workingButtons, SWT.PUSH);
 		workingDirectoryButton.setText(Messages.AbstractRunHTMLDebugTab_browse);
-		workingDirectoryButton.addSelectionListener(SelectionListener.widgetSelectedAdapter((e) -> {
+		workingDirectoryButton.addSelectionListener(SelectionListener.widgetSelectedAdapter((_) -> {
 			DirectoryDialog workingDirectoryDialog = new DirectoryDialog(resComposite.getShell());
 			workingDirectoryDialog.setFilterPath(workingDirectoryText.getText());
 			workingDirectoryDialog.setText("Select folder to watch for changes"); //$NON-NLS-1$
@@ -380,7 +380,7 @@ public abstract class AbstractRunHTMLDebugTab extends AbstractLaunchConfiguratio
 
 		var workingDirectoryVariablesButton = new Button(workingButtons, SWT.PUSH);
 		workingDirectoryVariablesButton.setText(Messages.AbstractRunHTMLDebugTab_variables);
-		workingDirectoryVariablesButton.addSelectionListener(widgetSelectedAdapter(e -> {
+		workingDirectoryVariablesButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 			var dialog = new StringVariableSelectionDialog(getShell());
 			if (dialog.open() == IDialogConstants.OK_ID) {
 				String expr = dialog.getVariableExpression();

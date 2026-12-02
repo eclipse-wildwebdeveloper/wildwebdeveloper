@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2022 Red Hat Inc. and others.
+ * Copyright (c) 2022, 2026 Red Hat Inc. and others.
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
  * which is available at https://www.eclipse.org/legal/epl-2.0/
@@ -169,7 +169,7 @@ public class AssociateGrammarDialog extends TitleAreaDialog {
 		});
 
 		localGrammarURIText = new Text(group, SWT.BORDER);
-		localGrammarURIText.addModifyListener(e -> {
+		localGrammarURIText.addModifyListener(_ -> {
 			updateBindingTypeRadios(getFileExtension(localGrammarURIText.getText()));
 			validate();
 		});
@@ -212,7 +212,7 @@ public class AssociateGrammarDialog extends TitleAreaDialog {
 				remoteGrammarURIText.selectAll();
 			}
 		});
-		remoteGrammarURIText.addModifyListener(e -> {
+		remoteGrammarURIText.addModifyListener(_ -> {
 			updateBindingTypeRadios(getFileExtension(remoteGrammarURIText.getText()));
 			validate();
 		});

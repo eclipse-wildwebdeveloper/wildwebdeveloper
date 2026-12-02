@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2025 Vegard IT GmbH and others.
+ * Copyright (c) 2025, 2026 Vegard IT GmbH and others.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -104,7 +104,7 @@ public final class MarkdownLanguageServer extends ProcessStreamConnectionProvide
 
 			// Remember this root for scoping client-side workspace queries
 			instanceRootUri = projectRootUri.toString();
-			SERVER_ROOT_COUNTS.compute(instanceRootUri, (k, v) -> {
+			SERVER_ROOT_COUNTS.compute(instanceRootUri, (_, v) -> {
 				if (v == null)
 					return new AtomicInteger(1);
 				v.incrementAndGet();
@@ -125,7 +125,7 @@ public final class MarkdownLanguageServer extends ProcessStreamConnectionProvide
 	@Override
 	public void stop() {
 		if (instanceRootUri != null) {
-			SERVER_ROOT_COUNTS.computeIfPresent(instanceRootUri, (k, v) -> v.decrementAndGet() <= 0 ? null : v);
+			SERVER_ROOT_COUNTS.computeIfPresent(instanceRootUri, (_, v) -> v.decrementAndGet() <= 0 ? null : v);
 			instanceRootUri = null;
 		}
 		super.stop();

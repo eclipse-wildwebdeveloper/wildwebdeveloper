@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2020, 2025 Red Hat Inc. and others.
+ * Copyright (c) 2020, 2026 Red Hat Inc. and others.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -94,7 +94,7 @@ public class XMLCatalogPreferencePage extends PreferencePage implements IWorkben
 		Button addButton = new Button(buttonComposite, SWT.PUSH);
 		addButton.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
 		addButton.setText(Messages.Add_button);
-		addButton.addSelectionListener(widgetSelectedAdapter(e -> {
+		addButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 			File result = openSelectFileDialog();
 			if (result == null) {
 				return;
@@ -109,7 +109,7 @@ public class XMLCatalogPreferencePage extends PreferencePage implements IWorkben
 		removeButton.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
 		removeButton.setText(Messages.Remove_button);
 		removeButton.setEnabled(false);
-		removeButton.addSelectionListener(widgetSelectedAdapter(e -> {
+		removeButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 			if (selectedEntry != null) {
 				entries.remove(selectedEntry);
 				viewer.refresh();
@@ -122,7 +122,7 @@ public class XMLCatalogPreferencePage extends PreferencePage implements IWorkben
 				true, false, 1, 18));
 		editButton.setText(Messages.XMLCatalogPreferencePage_Edit);
 		editButton.setEnabled(false);
-		editButton.addSelectionListener(widgetSelectedAdapter(e -> {
+		editButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 			if (selectedEntry != null) {
 				MessageDialog dialog = new MessageDialog(getShell(), 
 						Messages.XMLCatalogPreferencePage_OpenInEditorTitle, 

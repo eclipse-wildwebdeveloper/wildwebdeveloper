@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2022, 2025 Red Hat Inc. and others.
+ * Copyright (c) 2022, 2026 Red Hat Inc. and others.
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
  * which is available at https://www.eclipse.org/legal/epl-2.0/
@@ -86,7 +86,7 @@ public class HTMLAutoInsertReconciler implements IReconciler {
 
 		TextDocumentIdentifier identifier = new TextDocumentIdentifier(uri.toString());
 		
-		LanguageServers.forDocument(document).collectAll((w, ls) -> CompletableFuture.completedFuture(ls))
+		LanguageServers.forDocument(document).collectAll((_, ls) -> CompletableFuture.completedFuture(ls))
 				.thenAccept(lss -> lss.stream().filter(HTMLLanguageServerAPI.class::isInstance)
 						.map(HTMLLanguageServerAPI.class::cast).findAny().ifPresent(info -> {
 							// The document is bound with HTML language server, consumes the html/autoInsert

@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2016, 2023 Rogue Wave Software Inc. and others.
+ * Copyright (c) 2016, 2026 Rogue Wave Software Inc. and others.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -73,7 +73,7 @@ public class JSonLanguageServer extends ProcessStreamConnectionProviderWithPrefe
 				Map<String, List<String>> associations = getSchemaAssociations();
 
 				LanguageServers.forProject(null).withPreferredServer(JSON_LS_DEFINITION).excludeInactive()
-						.collectAll((w, ls) -> CompletableFuture.completedFuture(ls)).thenAccept(
+						.collectAll((_, ls) -> CompletableFuture.completedFuture(ls)).thenAccept(
 								lss -> lss.stream().forEach(ls -> ((JSonLanguageServerInterface) ls).sendJSonchemaAssociations(associations)));
 			}
 		}

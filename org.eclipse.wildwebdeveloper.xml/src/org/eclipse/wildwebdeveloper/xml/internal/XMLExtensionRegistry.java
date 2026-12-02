@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2019 Red Hat Inc. and others.
+ * Copyright (c) 2019, 2026 Red Hat Inc. and others.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -39,7 +39,7 @@ public class XMLExtensionRegistry {
 	private boolean outOfSync = true;
 
 	public XMLExtensionRegistry() {
-		Platform.getExtensionRegistry().addRegistryChangeListener((event -> outOfSync = true), EXTENSION_POINT_ID);
+		Platform.getExtensionRegistry().addRegistryChangeListener((_ -> outOfSync = true), EXTENSION_POINT_ID);
 	}
 
 	/**

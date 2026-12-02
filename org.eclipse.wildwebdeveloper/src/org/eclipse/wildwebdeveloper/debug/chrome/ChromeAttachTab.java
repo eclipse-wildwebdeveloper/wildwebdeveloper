@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2020 Red Hat Inc. and others.
+ * Copyright (c) 2020, 2026 Red Hat Inc. and others.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -37,7 +37,7 @@ public class ChromeAttachTab extends AttachTab {
 		this.urlText = new Text(resComposite, SWT.BORDER);
 		this.urlText.setToolTipText(Messages.RunFirefoxDebugTab_URL_Note);
 		this.urlText.setLayoutData(new GridData(SWT.FILL, SWT.DEFAULT, true, false));
-		urlText.addModifyListener(e -> {
+		urlText.addModifyListener(_ -> {
 			setDirty(true);
 			updateLaunchConfigurationDialog();
 		});

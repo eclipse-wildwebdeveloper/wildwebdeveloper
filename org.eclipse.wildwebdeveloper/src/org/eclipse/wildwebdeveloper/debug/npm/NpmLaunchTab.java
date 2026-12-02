@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2020 Red Hat Inc. and others.
+ * Copyright (c) 2020, 2026 Red Hat Inc. and others.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -72,11 +72,11 @@ public class NpmLaunchTab extends AbstractLaunchConfigurationTab {
 		argumentsCombo = new Combo(resComposite, SWT.VERTICAL | SWT.DROP_DOWN | SWT.BORDER);
 		this.argumentsCombo.setLayoutData(new GridData(SWT.FILL, SWT.DEFAULT, true, false));
 		addComboItems(argumentsCombo, "install", "update", "ci", "pack", "run", "run-script", "start", "restart", "test");
-		argumentsCombo.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		argumentsCombo.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			setDirty(true);
 			updateLaunchConfigurationDialog();
 		}));
-		argumentsCombo.addModifyListener(e -> {
+		argumentsCombo.addModifyListener(_ -> {
 			setDirty(true);
 			updateLaunchConfigurationDialog();
 		});
@@ -97,7 +97,7 @@ public class NpmLaunchTab extends AbstractLaunchConfigurationTab {
 		FieldDecoration fieldDecoration = FieldDecorationRegistry.getDefault()
 				.getFieldDecoration(FieldDecorationRegistry.DEC_ERROR);
 		decoration.setImage(fieldDecoration.getImage());
-		this.programPathText.addModifyListener(event -> {
+		this.programPathText.addModifyListener(_ -> {
 			setDirty(true);
 			try {
 				File file = new File(VariablesPlugin.getDefault().getStringVariableManager() //
@@ -140,7 +140,7 @@ public class NpmLaunchTab extends AbstractLaunchConfigurationTab {
 		var workspaceButton = new Button(buttonsBar, SWT.PUSH);
 		workspaceButton.setLayoutData(new GridData(SWT.RIGHT, SWT.DEFAULT, false, false));
 		workspaceButton.setText(org.eclipse.wildwebdeveloper.debug.Messages.AbstractRunHTMLDebugTab_browse_workspace);
-		workspaceButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		workspaceButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			var dialog = new ElementTreeSelectionDialog(resComposite.getShell(), new WorkbenchLabelProvider(),
 					new WorkbenchContentProvider());
 			dialog.setTitle(Messages.NPMLaunchTab_selectPackageJSON);
@@ -174,7 +174,7 @@ public class NpmLaunchTab extends AbstractLaunchConfigurationTab {
 		var filePath = new Button(buttonsBar, SWT.PUSH);
 		filePath.setLayoutData(new GridData(SWT.RIGHT, SWT.DEFAULT, false, false));
 		filePath.setText(org.eclipse.wildwebdeveloper.debug.Messages.AbstractRunHTMLDebugTab_browse);
-		filePath.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		filePath.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			FileDialog filePathDialog = new FileDialog(resComposite.getShell());
 			filePathDialog.setFilterPath(getSelectedProject() == null ? null : getSelectedProject().getAbsolutePath());
 			filePathDialog.setText(Messages.NPMLaunchTab_selectPackageJSON);
@@ -190,7 +190,7 @@ public class NpmLaunchTab extends AbstractLaunchConfigurationTab {
 		var variablesButton = new Button(buttonsBar, SWT.PUSH);
 		variablesButton.setLayoutData(new GridData(SWT.RIGHT, SWT.DEFAULT, false, false));
 		variablesButton.setText(org.eclipse.wildwebdeveloper.debug.Messages.AbstractRunHTMLDebugTab_variables);
-		variablesButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		variablesButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			var dialog = new StringVariableSelectionDialog(resComposite.getShell());
 			if (dialog.open() == IDialogConstants.OK_ID) {
 				String expr = dialog.getVariableExpression();
