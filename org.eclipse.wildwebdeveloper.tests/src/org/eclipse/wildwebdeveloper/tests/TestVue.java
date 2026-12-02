@@ -18,14 +18,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IFolder;
-import org.eclipse.core.resources.IMarker;
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IResource;
-import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.NullProgressMonitor;
 import org.eclipse.jface.text.IDocument;
 import org.eclipse.jface.text.contentassist.ICompletionProposal;
@@ -38,7 +35,6 @@ import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.editors.text.TextEditor;
 import org.eclipse.ui.ide.IDE;
 import org.eclipse.ui.tests.harness.util.DisplayHelper;
-import org.eclipse.wildwebdeveloper.embedder.node.NodeJSManager;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -54,17 +50,7 @@ public class TestVue {
         AllCleanRule.enableLogging();
 
         project = Utils.provisionTestProject("vue-app");
-        ProcessBuilder builder = NodeJSManager.prepareNPMProcessBuilder("install", "--no-bin-links", "--ignore-scripts", "--no-fund")
-                .directory(project.getLocation().toFile());
-        Process process = builder.start();
-        System.out.println(builder.command().toString());
-        String result = process.errorReader().lines().collect(Collectors.joining("\n"));
-        System.out.println("Error Stream: >>>\n" + result + "\n<<<");
-
-        result = process.inputReader().lines().collect(Collectors.joining("\n"));
-        System.out.println("Output Stream: >>>\n" + result + "\n<<<");
-
-        assertEquals(0, process.waitFor(), "npm install didn't complete property");
+        Utils.npmInstall(project.getLocation().toFile());
 
         project.refreshLocal(IResource.DEPTH_INFINITE, new NullProgressMonitor());
         assertTrue(project.exists());
@@ -90,17 +76,8 @@ public class TestVue {
         LanguageServerWrapper lsWrapper = LanguageServiceAccessor.getLSWrapper(project,
                 LanguageServersRegistry.getInstance().getDefinition("org.eclipse.wildwebdeveloper.vue"));
 
-        assertTrue(DisplayHelper.waitForCondition(editor.getSite().getShell().getDisplay(), 30000, () -> {
-            try {
-                return Arrays
-                        .stream(appComponentFile.findMarkers("org.eclipse.lsp4e.diagnostic", true,
-                                IResource.DEPTH_ZERO))
-                        .anyMatch(marker -> marker.getAttribute(IMarker.MESSAGE, "").contains("never read"));
-            } catch (CoreException e) {
-                e.printStackTrace();
-                return false;
-            }
-        }),
+        assertTrue(Utils.waitForDiagnostic(appComponentFile, 30000,
+                Utils.messageContains("never read")),
                 "Diagnostic not published in standalone component file");
         IDocument document = editor.getDocumentProvider().getDocument(editor.getEditorInput());
         assertTrue(DisplayHelper.waitForCondition(editor.getSite().getShell().getDisplay(), 30000,
@@ -134,17 +111,8 @@ public class TestVue {
         String tagName = "only-start";
         String tag = '<' + tagName + '>';
         document.set(document.get().replace(tag, tag + "<"));
-        assertTrue(DisplayHelper.waitForCondition(editor.getSite().getShell().getDisplay(), 30000, () -> {
-            IMarker[] markers;
-            try {
-                markers = appComponentHTML.findMarkers("org.eclipse.lsp4e.diagnostic", true, IResource.DEPTH_ZERO);
-                return Arrays.stream(markers).anyMatch(
-                        marker -> marker.getAttribute(IMarker.MESSAGE, "").contains("Element is missing end tag."));
-            } catch (CoreException e) {
-                e.printStackTrace();
-                return false;
-            }
-        }),
+        assertTrue(Utils.waitForDiagnostic(appComponentHTML, 30000,
+                Utils.messageContains("Element is missing end tag.")),
                 "No error found on erroneous HTML component file");
 
         assertTrue(DisplayHelper.waitForCondition(editor.getSite().getShell().getDisplay(), 30000,

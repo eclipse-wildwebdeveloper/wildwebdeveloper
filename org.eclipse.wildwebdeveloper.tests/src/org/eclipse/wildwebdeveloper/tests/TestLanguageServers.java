@@ -27,11 +27,8 @@ import java.util.Map;
 import java.util.TreeMap;
 
 import org.eclipse.core.resources.IFile;
-import org.eclipse.core.resources.IMarker;
 import org.eclipse.core.resources.IProject;
-import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.ResourcesPlugin;
-import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.Platform;
 import org.eclipse.ui.IViewReference;
 import org.eclipse.ui.IWorkbenchPage;
@@ -66,13 +63,7 @@ public class TestLanguageServers {
 		ITextEditor editor = (ITextEditor) IDE
 				.openEditor(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage(), file);
 		editor.getDocumentProvider().getDocument(editor.getEditorInput()).set("FAIL");
-		assertTrue(DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), 5000, () -> {
-			try {
-				return file.findMarkers("org.eclipse.lsp4e.diagnostic", true, IResource.DEPTH_ZERO).length != 0;
-			} catch (CoreException e) {
-				return false;
-			}
-		}), "Diagnostic not published");
+		assertTrue(Utils.waitForDiagnostic(file, 5000), "Diagnostic not published");
 	}
 
 	@Test
@@ -82,13 +73,7 @@ public class TestLanguageServers {
 		ITextEditor editor = (ITextEditor) IDE
 				.openEditor(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage(), file);
 		editor.getDocumentProvider().getDocument(editor.getEditorInput()).set("<style\n<html><");
-		assertTrue(DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), 5000, () -> {
-			try {
-				return file.findMarkers("org.eclipse.lsp4e.diagnostic", true, IResource.DEPTH_ZERO).length != 0;
-			} catch (CoreException e) {
-				return false;
-			}
-		}), "Diagnostic not published");
+		assertTrue(Utils.waitForDiagnostic(file, 5000), "Diagnostic not published");
 	}
 
 	@Test
@@ -98,13 +83,7 @@ public class TestLanguageServers {
 		ITextEditor editor = (ITextEditor) IDE
 				.openEditor(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage(), file);
 		editor.getDocumentProvider().getDocument(editor.getEditorInput()).set("hello: '");
-		assertTrue(DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), 5000, () -> {
-			try {
-				return file.findMarkers("org.eclipse.lsp4e.diagnostic", true, IResource.DEPTH_ZERO).length != 0;
-			} catch (CoreException e) {
-				return false;
-			}
-		}), "Diagnostic not published");
+		assertTrue(Utils.waitForDiagnostic(file, 5000), "Diagnostic not published");
 	}
 
 	@Test
@@ -114,13 +93,7 @@ public class TestLanguageServers {
 		ITextEditor editor = (ITextEditor) IDE
 				.openEditor(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage(), file);
 		editor.getDocumentProvider().getDocument(editor.getEditorInput()).set("ERROR");
-		assertTrue(DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), 5000, () -> {
-			try {
-				return file.findMarkers("org.eclipse.lsp4e.diagnostic", true, IResource.DEPTH_ZERO).length != 0;
-			} catch (CoreException e) {
-				return false;
-			}
-		}), "Diagnostic not published");
+		assertTrue(Utils.waitForDiagnostic(file, 5000), "Diagnostic not published");
 	}
 
 	@Test
@@ -132,13 +105,7 @@ public class TestLanguageServers {
 		DisplayHelper.sleep(2000); // Give time for LS to initialize enough before making edit and sending a
 									// didChange
 		editor.getDocumentProvider().getDocument(editor.getEditorInput()).set("a<");
-		assertTrue(DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), 5000, () -> {
-			try {
-				return file.findMarkers("org.eclipse.lsp4e.diagnostic", true, IResource.DEPTH_ZERO).length != 0;
-			} catch (CoreException e) {
-				return false;
-			}
-		}), "Diagnostic not published");
+		assertTrue(Utils.waitForDiagnostic(file, 5000), "Diagnostic not published");
 	}
 
 	@Test
@@ -148,13 +115,7 @@ public class TestLanguageServers {
 		ITextEditor editor = (ITextEditor) IDE
 				.openEditor(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage(), file);
 		editor.getDocumentProvider().getDocument(editor.getEditorInput()).set("FAIL");
-		assertTrue(DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), 15000, () -> {
-			try {
-				return file.findMarkers("org.eclipse.lsp4e.diagnostic", true, IResource.DEPTH_ZERO).length != 0;
-			} catch (CoreException e) {
-				return false;
-			}
-		}), "Diagnostic not published");
+		assertTrue(Utils.waitForDiagnostic(file, 15000), "Diagnostic not published");
 	}
 
 	@Test
@@ -172,13 +133,7 @@ public class TestLanguageServers {
 		ITextEditor editor = (ITextEditor) IDE
 				.openEditor(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage(), file);
 		editor.getDocumentProvider().getDocument(editor.getEditorInput()).set("a<");
-		assertTrue(DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), 5000, () -> {
-			try {
-				return file.findMarkers("org.eclipse.lsp4e.diagnostic", true, IResource.DEPTH_ZERO).length != 0;
-			} catch (CoreException e) {
-				return false;
-			}
-		}), "Diagnostic not published");
+		assertTrue(Utils.waitForDiagnostic(file, 5000), "Diagnostic not published");
 	}
 
 	@Test
@@ -197,28 +152,10 @@ public class TestLanguageServers {
 				.openEditor(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage(), file);
 		editor.getDocumentProvider().getDocument(editor.getEditorInput()).set("FAIL");
 
-		assertTrue(DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), 15000, () -> {
-			try {
-				return file.findMarkers("org.eclipse.lsp4e.diagnostic", true, IResource.DEPTH_ZERO).length != 0;
-			} catch (CoreException e) {
-				return false;
-			}
-		}), "Diagnostic not published");
+		assertTrue(Utils.waitForDiagnostic(file, 15000), "Diagnostic not published");
 
 		editor.getDocumentProvider().getDocument(editor.getEditorInput()).set("const x = <></>;export default x;");
-		assertTrue(DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), 15000, () -> {
-			try {
-				IMarker[] markers = file.findMarkers("org.eclipse.lsp4e.diagnostic", true, IResource.DEPTH_ZERO);
-				for (IMarker m : markers) {
-					if (((String) m.getAttribute(IMarker.MESSAGE)).contains("React")) {
-						return true;
-					}
-				}
-				return false;
-			} catch (CoreException e) {
-				return false;
-			}
-		}), "Diagnostic not cleared");
+		assertTrue(Utils.waitForDiagnostic(file, 15000, Utils.messageContains("React")), "Diagnostic not cleared");
 	}
 
 	@Test
@@ -292,13 +229,7 @@ public class TestLanguageServers {
 		ITextEditor editor = (ITextEditor) IDE
 				.openEditor(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage(), file);
 		editor.getDocumentProvider().getDocument(editor.getEditorInput()).set("FAIL");
-		assertTrue(DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), 5000, () -> {
-			try {
-				return file.findMarkers("org.eclipse.lsp4e.diagnostic", true, IResource.DEPTH_ZERO).length != 0;
-			} catch (CoreException e) {
-				return false;
-			}
-		}), "Diagnostic not published");
+		assertTrue(Utils.waitForDiagnostic(file, 5000), "Diagnostic not published");
 	}
 
 	@Test
@@ -308,12 +239,6 @@ public class TestLanguageServers {
 		ITextEditor editor = (ITextEditor) IDE
 				.openEditor(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage(), file);
 		editor.getDocumentProvider().getDocument(editor.getEditorInput()).set("FAIL");
-		assertTrue(DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), 5000, () -> {
-			try {
-				return file.findMarkers("org.eclipse.lsp4e.diagnostic", true, IResource.DEPTH_ZERO).length != 0;
-			} catch (CoreException e) {
-				return false;
-			}
-		}), "Diagnostic not published");
+		assertTrue(Utils.waitForDiagnostic(file, 5000), "Diagnostic not published");
 	}
 }

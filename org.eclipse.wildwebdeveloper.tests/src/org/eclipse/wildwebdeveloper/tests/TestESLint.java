@@ -12,29 +12,21 @@
 *******************************************************************************/
 package org.eclipse.wildwebdeveloper.tests;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import java.io.InputStream;
 import java.nio.file.Files;
-import java.util.Arrays;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IMarker;
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IProjectDescription;
-import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.ResourcesPlugin;
-import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IPath;
 import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.ide.IDE;
-import org.eclipse.ui.tests.harness.util.DisplayHelper;
-import org.eclipse.wildwebdeveloper.embedder.node.NodeJSManager;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -76,17 +68,7 @@ class TestESLint {
 		try (InputStream eslintRc = TestESLint.class.getResourceAsStream("/testProjects/eslint/ESLintProj.js")) {
 			Files.copy(eslintRc, new File(projectDirectory, "ESLintProj.tsx").toPath());
 		}
-		ProcessBuilder builder = NodeJSManager.prepareNPMProcessBuilder("install", "--no-bin-links", "--ignore-scripts", "--no-fund")
-				.directory(projectDirectory);
-		Process dependencyInstaller = builder.start();
-		System.out.println(builder.command().toString());
-		String result = dependencyInstaller.errorReader().lines().collect(Collectors.joining("\n"));
-		System.out.println("Error Stream: >>>\n" + result + "\n<<<");
-
-		result = dependencyInstaller.inputReader().lines().collect(Collectors.joining("\n"));
-		System.out.println("Output Stream: >>>\n" + result + "\n<<<");
-
-		assertEquals(0, dependencyInstaller.waitFor(), "npm install didn't complete properly");
+		Utils.npmInstall(projectDirectory);
 		project = ResourcesPlugin.getWorkspace().getRoot().getProject(projectName);
 		project.create(desc, null);
 		project.open(null);
@@ -132,24 +114,10 @@ class TestESLint {
 
 	private void assertESLintIndentMarkerExists(IFile file) throws PartInitException {
 		IDE.openEditor(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage(), file);
-		assertTrue(DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), 10000, () -> {
-			try {
-				return file.findMarkers("org.eclipse.lsp4e.diagnostic", true, IResource.DEPTH_ZERO).length != 0;
-			} catch (CoreException e) {
-				e.printStackTrace();
-				return false;
-			}
-		}), "Diagnostic not published");
+		assertTrue(Utils.waitForDiagnostic(file, 10000), "Diagnostic not published");
 
-		assertTrue(DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), 5000, () -> {
-			try {
-				return Arrays.asList(file.findMarkers("org.eclipse.lsp4e.diagnostic", true, IResource.DEPTH_ZERO))
-						.stream().filter(Objects::nonNull)
-						.anyMatch(m -> m.getAttribute(IMarker.MESSAGE, null).toLowerCase().contains("indentation"));
-			} catch (CoreException e) {
-				e.printStackTrace();
-				return false;
-			}
-		}), "Diagnostic content is incorrect");
+		assertTrue(Utils.waitForDiagnostic(file, 5000,
+				m -> m.getAttribute(IMarker.MESSAGE, "").toLowerCase().contains("indentation")),
+				"Diagnostic content is incorrect");
 	}
 }
