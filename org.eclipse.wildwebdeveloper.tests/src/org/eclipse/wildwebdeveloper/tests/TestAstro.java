@@ -18,7 +18,6 @@ import java.lang.reflect.Method;
 import java.net.URI;
 import java.nio.file.Paths;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
 
 import org.eclipse.core.resources.IFolder;
 import org.eclipse.core.resources.IProject;
@@ -26,9 +25,7 @@ import org.eclipse.core.resources.IResource;
 import org.eclipse.core.runtime.NullProgressMonitor;
 import org.eclipse.jface.text.ITextViewer;
 import org.eclipse.lsp4e.LSPEclipseUtils;
-import org.eclipse.lsp4e.LanguageServerWrapper;
 import org.eclipse.lsp4e.LanguageServers;
-import org.eclipse.lsp4e.LanguageServiceAccessor;
 import org.eclipse.lsp4j.ServerCapabilities;
 import org.eclipse.lsp4j.jsonrpc.messages.Either;
 import org.eclipse.swt.SWT;
@@ -84,15 +81,7 @@ public class TestAstro {
       /*
        * ensure Astro Language Server is started and connected
        */
-      final var astroLS = new AtomicReference<LanguageServerWrapper>();
-      DisplayHelper.waitForCondition(display, 10_000, () -> {
-         astroLS.set(LanguageServiceAccessor.getStartedWrappers(doc, null, false).stream() //
-            .filter(w -> "org.eclipse.wildwebdeveloper.astro".equals(w.serverDefinition.id)) //
-            .findFirst().orElse(null));
-         return astroLS.get() != null //
-               && astroLS.get().isActive() //
-               && astroLS.get().isConnectedTo(LSPEclipseUtils.toUri(doc));
-      });
+      Utils.waitForLanguageServer(doc, "org.eclipse.wildwebdeveloper.astro", 10_000);
 
       /*
        * ensure that a task marker is created for the unused node:path import statement

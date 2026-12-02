@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2019 Red Hat Inc. and others.
+ * Copyright (c) 2019, 2026 Red Hat Inc. and others.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -25,6 +25,8 @@ import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -38,8 +40,13 @@ import org.eclipse.core.runtime.FileLocator;
 import org.eclipse.core.runtime.NullProgressMonitor;
 import org.eclipse.core.runtime.Path;
 import org.eclipse.core.runtime.Platform;
+import org.eclipse.jface.text.IDocument;
 import org.eclipse.jface.text.ITextViewer;
 import org.eclipse.jface.text.source.ISourceViewer;
+import org.eclipse.lsp4e.LSPEclipseUtils;
+import org.eclipse.lsp4e.LanguageServerWrapper;
+import org.eclipse.lsp4e.LanguageServers;
+import org.eclipse.lsp4e.LanguageServiceAccessor;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.tests.harness.util.DisplayHelper;
 import org.eclipse.ui.texteditor.AbstractTextEditor;
@@ -150,6 +157,40 @@ public class Utils {
 	 */
 	public static Predicate<IMarker> messageContains(String text) {
 		return marker -> marker.getAttribute(IMarker.MESSAGE, "").contains(text); //$NON-NLS-1$
+	}
+
+	/**
+	 * Waits until the language server with the given id is running and has the
+	 * document opened, and until all the other language servers of the document
+	 * (e.g. ESLint next to JS/TS) are initialized, failing the test otherwise.
+	 * Requests through {@link LanguageServers#forDocument(IDocument)} wait for all
+	 * of them, so a server still starting makes such requests time out.
+	 *
+	 * @param document the document opened in an editor
+	 * @param serverId the id of the language server definition, e.g.
+	 *                 <code>org.eclipse.wildwebdeveloper.jsts</code>
+	 * @return the language server wrapper
+	 */
+	@SuppressWarnings("restriction")
+	public static LanguageServerWrapper waitForLanguageServer(IDocument document, String serverId, long timeoutMs) {
+		long deadline = System.currentTimeMillis() + timeoutMs;
+		AtomicReference<LanguageServerWrapper> server = new AtomicReference<>();
+		boolean connected = DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), timeoutMs, () -> {
+			server.set(LanguageServiceAccessor.getStartedWrappers(document, null, false).stream()
+					.filter(w -> serverId.equals(w.serverDefinition.id)).findFirst().orElse(null));
+			return server.get() != null && server.get().isActive()
+					&& server.get().isConnectedTo(LSPEclipseUtils.toUri(document));
+		});
+		assertTrue(connected, "Language server " + serverId + " did not start or connect to the document within "
+				+ timeoutMs + " ms");
+		CompletableFuture<List<String>> allInitialized = LanguageServers.forDocument(document)
+				.collectAll((wrapper, _) -> CompletableFuture.completedFuture(wrapper.serverDefinition.id));
+		assertTrue(
+				DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(),
+						Math.max(0, deadline - System.currentTimeMillis()), allInitialized::isDone),
+				"Not all language servers of the document were initialized within " + timeoutMs + " ms");
+		allInitialized.join();
+		return server.get();
 	}
 
 	public static ISourceViewer getViewer(AbstractTextEditor editor) {
