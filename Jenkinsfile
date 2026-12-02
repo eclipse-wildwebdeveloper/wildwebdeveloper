@@ -125,7 +125,7 @@ BRANCH_NAME=${env.BRANCH_NAME}
                 }
               }
               if (env.PROMOTE == 'true') {
-                stash includes: '.mvn/**,pom.xml,**/pom.xml,repository/target/repository/**,org.eclipse.wildwebdeveloper.xml/**', name: 'container-stash'
+                stash includes: '.mvn/**,pom.xml,**/pom.xml,repository/target/repository/**,org.eclipse.wildwebdeveloper.xml/**,*.feature/feature.xml,*.feature/feature.properties,*.feature/build.properties', name: 'container-stash'
               }
             } else {
               mvn()
