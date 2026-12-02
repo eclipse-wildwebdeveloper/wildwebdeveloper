@@ -21,8 +21,6 @@
 
    <plugin
          id="org.eclipse.wildwebdeveloper.embedder.node"
-         download-size="0"
-         install-size="0"
          version="0.0.0"/>
 
    <plugin
@@ -30,8 +28,6 @@
          os="linux"
          ws="gtk"
          arch="x86_64"
-         download-size="0"
-         install-size="0"
          version="0.0.0"
          fragment="true"/>
 
@@ -40,8 +36,6 @@
          os="linux"
          ws="gtk"
          arch="aarch64"
-         download-size="0"
-         install-size="0"
          version="0.0.0"
          fragment="true"/>
 
@@ -50,8 +44,6 @@
          os="win32"
          ws="win32"
          arch="x86_64"
-         download-size="0"
-         install-size="0"
          version="0.0.0"
          fragment="true"/>
 
@@ -60,8 +52,6 @@
          os="win32"
          ws="win32"
          arch="aarch64"
-         download-size="0"
-         install-size="0"
          version="0.0.0"
          fragment="true"/>
 
@@ -69,8 +59,6 @@
          id="org.eclipse.wildwebdeveloper.embedder.node.macos.x86_64"
          os="macosx"
          arch="x86_64"
-         download-size="0"
-         install-size="0"
          version="0.0.0"
          fragment="true"/>
 
@@ -78,8 +66,6 @@
          id="org.eclipse.wildwebdeveloper.embedder.node.macos.aarch64"
          os="macosx"
          arch="aarch64"
-         download-size="0"
-         install-size="0"
          version="0.0.0"
          fragment="true"/>
 
