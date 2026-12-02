@@ -23,17 +23,14 @@ import org.eclipse.debug.ui.ILaunchConfigurationTab;
 import org.eclipse.debug.ui.ILaunchGroup;
 import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.jface.dialogs.MessageDialog;
-import org.eclipse.jface.preference.IPreferenceNode;
 import org.eclipse.jface.preference.PreferenceDialog;
-import org.eclipse.jface.preference.PreferenceManager;
-import org.eclipse.jface.preference.PreferenceNode;
 import org.eclipse.jface.window.Window;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.BusyIndicator;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.ui.PlatformUI;
-import org.eclipse.ui.internal.browser.WebBrowserPreferencePage;
+import org.eclipse.ui.dialogs.PreferencesUtil;
 
 @SuppressWarnings("restriction")
 public class MessageUtils {
@@ -100,17 +97,9 @@ public class MessageUtils {
 					}
 				}
 			} else if (response == 1) {
-				WebBrowserPreferencePage page = new WebBrowserPreferencePage();
-				page.setTitle(org.eclipse.ui.internal.browser.Messages.preferenceWebBrowserTitle);
-				final IPreferenceNode targetNode = new PreferenceNode(WEB_BROWSER_PREFERENCE_PAGE, page);
-				PreferenceManager manager = new PreferenceManager();
-				manager.addToRoot(targetNode);
-				final PreferenceDialog dialog = new PreferenceDialog(parentShell, manager);
-				BusyIndicator.showWhile(PlatformUI.getWorkbench().getDisplay(), () -> {
-					dialog.create();
-					dialog.setMessage(targetNode.getLabelText());
-					result[0] = dialog.open();
-				});
+				PreferenceDialog dialog = PreferencesUtil.createPreferenceDialogOn(parentShell,
+						WEB_BROWSER_PREFERENCE_PAGE, new String[] { WEB_BROWSER_PREFERENCE_PAGE }, null);
+				result[0] = dialog.open();
 			}
 		});
 		return result[0];
