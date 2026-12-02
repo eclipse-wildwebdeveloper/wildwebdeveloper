@@ -16,9 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IProject;
-import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.ResourcesPlugin;
-import org.eclipse.core.runtime.CoreException;
 import org.eclipse.jface.text.IDocument;
 import org.eclipse.jface.text.TextSelection;
 import org.eclipse.ui.PlatformUI;
@@ -44,13 +42,7 @@ public class TestHTML {
         ITextEditor editor = (ITextEditor) IDE
                 .openEditor(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage(), file);
         editor.getDocumentProvider().getDocument(editor.getEditorInput()).set("<style\n<html><");
-        assertTrue(DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), 5000, () -> {
-            try {
-                return file.findMarkers("org.eclipse.lsp4e.diagnostic", true, IResource.DEPTH_ZERO).length != 0;
-            } catch (CoreException e) {
-                return false;
-            }
-        }), "Diagnostic not published");
+        assertTrue(Utils.waitForDiagnostic(file, 5000), "Diagnostic not published");
     }
 
     @Test

@@ -17,13 +17,10 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.lang.reflect.Method;
 import java.net.URI;
 import java.nio.file.Paths;
-import java.util.Arrays;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.stream.Collectors;
 
 import org.eclipse.core.resources.IFolder;
-import org.eclipse.core.resources.IMarker;
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IResource;
 import org.eclipse.core.runtime.NullProgressMonitor;
@@ -42,7 +39,6 @@ import org.eclipse.ui.ide.IDE;
 import org.eclipse.ui.part.FileEditorInput;
 import org.eclipse.ui.tests.harness.util.DisplayHelper;
 import org.eclipse.ui.texteditor.AbstractTextEditor;
-import org.eclipse.wildwebdeveloper.embedder.node.NodeJSManager;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -58,17 +54,7 @@ public class TestAstro {
       AllCleanRule.enableLogging();
 
       project = Utils.provisionTestProject("astro-app");
-      ProcessBuilder builder = NodeJSManager.prepareNPMProcessBuilder("install", "--no-bin-links", "--ignore-scripts", "--no-fund").directory(project
-         .getLocation().toFile());
-      Process process = builder.start();
-      System.out.println(builder.command().toString());
-      String result = process.errorReader().lines().collect(Collectors.joining("\n"));
-      System.out.println("Error Stream: >>>\n" + result + "\n<<<");
-
-      result = process.inputReader().lines().collect(Collectors.joining("\n"));
-      System.out.println("Output Stream: >>>\n" + result + "\n<<<");
-
-      assertEquals(0, process.waitFor(), "npm install didn't complete property");
+      Utils.npmInstall(project.getLocation().toFile());
 
       project.refreshLocal(IResource.DEPTH_INFINITE, new NullProgressMonitor());
       assertTrue(project.exists());
@@ -111,15 +97,9 @@ public class TestAstro {
       /*
        * ensure that a task marker is created for the unused node:path import statement
        */
-      assertTrue(DisplayHelper.waitForCondition(display, 10_000, () -> {
-         try {
-            return Arrays.stream(indexPageFile.findMarkers("org.eclipse.lsp4e.diagnostic", true, IResource.DEPTH_ZERO)) //
-               .anyMatch(marker -> marker.getAttribute(IMarker.MESSAGE, "").contains("'path' is declared but its value is never read"));
-         } catch (final Exception ex) {
-            ex.printStackTrace();
-            return false;
-         }
-      }), "Diagnostic not published in standalone component file");
+      assertTrue(Utils.waitForDiagnostic(indexPageFile, 10_000,
+              Utils.messageContains("'path' is declared but its value is never read")),
+              "Diagnostic not published in standalone component file");
 
       /*
        * ensure "Open Declaration" works

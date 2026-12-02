@@ -33,7 +33,6 @@ import javax.xml.parsers.DocumentBuilderFactory;
 
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IProject;
-import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.Plugin;
@@ -96,13 +95,7 @@ public class TestXML {
 		IDocument document = editor.getDocumentProvider().getDocument(editor.getEditorInput());
 		waitForDocumentParsed(document);
 		document.set("<plugin></");
-		assertTrue(DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), 5000, () -> {
-			try {
-				return file.findMarkers("org.eclipse.lsp4e.diagnostic", true, IResource.DEPTH_ZERO).length != 0;
-			} catch (CoreException e) {
-				return false;
-			}
-		}), "Diagnostic not published");
+		assertTrue(Utils.waitForDiagnostic(file, 5000), "Diagnostic not published");
 	}
 
 	@Test
@@ -113,13 +106,7 @@ public class TestXML {
 		IDocument document = editor.getDocumentProvider().getDocument(editor.getEditorInput());
 		waitForDocumentParsed(document);
 		document.set("FAIL");
-		assertTrue(DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), 5000, () -> {
-			try {
-				return file.findMarkers("org.eclipse.lsp4e.diagnostic", true, IResource.DEPTH_ZERO).length != 0;
-			} catch (CoreException e) {
-				return false;
-			}
-		}), "Diagnostic not published");
+		assertTrue(Utils.waitForDiagnostic(file, 5000), "Diagnostic not published");
 	}
 
 	@Test
@@ -130,13 +117,7 @@ public class TestXML {
 		IDocument document = editor.getDocumentProvider().getDocument(editor.getEditorInput());
 		waitForDocumentParsed(document);
 		document.set("a<");
-		assertTrue(DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), 5000, () -> {
-			try {
-				return file.findMarkers("org.eclipse.lsp4e.diagnostic", true, IResource.DEPTH_ZERO).length != 0;
-			} catch (CoreException e) {
-				return false;
-			}
-		}), "Diagnostic not published");
+		assertTrue(Utils.waitForDiagnostic(file, 5000), "Diagnostic not published");
 	}
 
 	@Test
@@ -147,13 +128,7 @@ public class TestXML {
 		IDocument document = editor.getDocumentProvider().getDocument(editor.getEditorInput());
 		waitForDocumentParsed(document);
 		document.set("<!--<!-- -->");
-		assertTrue(DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), 5000, () -> {
-			try {
-				return file.findMarkers("org.eclipse.lsp4e.diagnostic", true, IResource.DEPTH_ZERO).length != 0;
-			} catch (CoreException e) {
-				return false;
-			}
-		}), "Diagnostic not published");
+		assertTrue(Utils.waitForDiagnostic(file, 5000), "Diagnostic not published");
 	}
 
 	@Test
