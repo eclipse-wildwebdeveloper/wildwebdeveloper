@@ -41,7 +41,6 @@ import org.eclipse.debug.core.model.IProcess;
 import org.eclipse.debug.core.model.ISuspendResume;
 import org.eclipse.debug.core.model.IThread;
 import org.eclipse.debug.core.model.IVariable;
-import org.eclipse.debug.internal.core.LaunchManager;
 import org.eclipse.debug.ui.DebugUITools;
 import org.eclipse.debug.ui.actions.IToggleBreakpointsTarget;
 import org.eclipse.jface.dialogs.MessageDialogWithToggle;
@@ -63,7 +62,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-@SuppressWarnings("restriction")
 @ExtendWith(AllCleanRule.class)
 public class TestDebug {
 
@@ -119,7 +117,7 @@ public class TestDebug {
                 .getLaunchConfigurationType(NodeRunDAPDebugDelegate.ID)
                 .newInstance(ResourcesPlugin.getWorkspace().getRoot(), f.getName());
         launchConfig.setAttribute(LaunchConstants.PROGRAM, f.getAbsolutePath());
-        launchConfig.setAttribute(LaunchManager.ATTR_ENVIRONMENT_VARIABLES, Map.of("ECLIPSE_HOME", "${eclipse_home}"));
+        launchConfig.setAttribute(ILaunchManager.ATTR_ENVIRONMENT_VARIABLES, Map.of("ECLIPSE_HOME", "${eclipse_home}"));
         launchConfig.setAttribute(DebugPlugin.ATTR_CAPTURE_OUTPUT, true);
         ILaunch launch = launchConfig.launch(ILaunchManager.RUN_MODE, new NullProgressMonitor());
         assertTrue(DisplayHelper.waitForCondition(Display.getDefault(), 120_000, launch::isTerminated),
