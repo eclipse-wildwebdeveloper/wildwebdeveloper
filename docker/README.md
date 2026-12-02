@@ -47,6 +47,13 @@ podman push docker.io/USER_NAME/fedora-gtk3-mutter-java-node:TAG
   environment: its invisible death leaves debug launches blocked forever in
   `inspector.waitForDebugger()`.
 
+* `glycin-bwrap-wrapper.sh` - gdk-pixbuf 2.44+ (Fedora 44 and later) decodes images
+  through glycin, which runs each loader in a `bwrap` sandbox. The sandbox cannot be
+  set up inside the container, so GTK3 aborts on the first icon load (`Loader process
+  exited early with status '1'`) and the test runtime dies with SIGABRT. The wrapper
+  replaces `/usr/bin/bwrap`, runs glycin loaders directly and passes every other call
+  to the real `bwrap`.
+
 **Other notes:**
 
 * Maven is fetched from `archive.apache.org` because `dlcdn.apache.org` only serves
