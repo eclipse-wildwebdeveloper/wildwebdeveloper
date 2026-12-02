@@ -55,6 +55,7 @@
 				<artifactId>download-maven-plugin</artifactId>
 				<executions>
 					<execution>
+						<?m2e execute onConfiguration?>
 						<id>fetch-vscode</id>
 						<phase>generate-sources</phase>
 						<goals>
@@ -67,6 +68,7 @@
 						</configuration>
 					</execution>
 					<execution>
+						<?m2e execute onConfiguration?>
 						<id>fetch-eslint-ls</id>
 						<phase>generate-sources</phase>
 						<goals>
@@ -80,6 +82,7 @@
 						</configuration>
 					</execution>
 					<execution>
+						<?m2e execute onConfiguration?>
 						<id>fetch-js-debug</id>
 						<phase>generate-sources</phase>
 						<goals>
@@ -124,6 +127,7 @@
 				<version>3.7.0</version>
 				<executions>
 					<execution>
+						<?m2e execute onConfiguration?>
 						<id>local install VSCode Language servers</id>
 						<goals>
 							<goal>exec</goal>
@@ -145,6 +149,7 @@
 						</configuration>
 					</execution>
 					<execution>
+						<?m2e execute onConfiguration?>
 						<id>provision servers and deps</id>
 						<goals>
 							<goal>exec</goal>
