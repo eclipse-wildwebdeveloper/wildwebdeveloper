@@ -60,10 +60,8 @@ public class Messages extends NLS {
 	
 	public static String RuntimeExecutable_NotDefinedError_Title;
 	public static String RuntimeExecutable_NotDefinedError_Message;
-	public static String RuntimeExecutable_NotDefinedError_Message_1;
 	public static String RuntimeExecutable_NotDefinedError_Message_2;
 	public static String RuntimeExecutable_NotDefinedError_OpenWebBrowserPreferencePage;
-	public static String RuntimeExecutable_NotDefinedError_OpenLaunchConfigurationBrowserTab;
 	public static String RuntimeExecutable_Chrome;
 	public static String RuntimeExecutable_Firefox;
 	
