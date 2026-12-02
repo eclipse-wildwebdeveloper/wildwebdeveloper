@@ -70,7 +70,7 @@ public class FirefoxRunDABDebugDelegate extends AbstractHTMLDebugDelegate {
 		String firefoxLocation = findFirefoxLocation(configuration);
 		File executable = firefoxLocation != null && !firefoxLocation.isBlank() ? new File(firefoxLocation) : null;
 		if (executable == null || !executable.isAbsolute() || !executable.canExecute()) {
-			MessageUtils.showBrowserLocationsConfigurationError(Activator.getShell(), configuration, mode, Messages.RuntimeExecutable_Firefox, false);
+			MessageUtils.showBrowserLocationsConfigurationError(Activator.getShell(), Messages.RuntimeExecutable_Firefox);
 			return;
 		}
 		param.put(FIREFOX_EXECUTABLE, firefoxLocation);
