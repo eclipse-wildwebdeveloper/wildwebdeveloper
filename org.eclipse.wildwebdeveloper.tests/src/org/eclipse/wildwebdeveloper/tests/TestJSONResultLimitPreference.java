@@ -78,7 +78,7 @@ class TestJSONResultLimitPreference {
 				PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage(), file,
 				"org.eclipse.ui.genericeditor.GenericEditor");
 		IDocument document = LSPEclipseUtils.getDocument(editor);
-		DisplayHelper.sleep(2000);
+		Utils.waitForLanguageServer(document, "org.eclipse.wildwebdeveloper.json", 20000);
 
 		assertEquals(KEYS, countSymbols(document), "Default limit should not truncate this document");
 

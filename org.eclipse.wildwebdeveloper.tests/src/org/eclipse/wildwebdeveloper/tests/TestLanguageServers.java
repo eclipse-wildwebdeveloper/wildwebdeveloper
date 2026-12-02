@@ -30,11 +30,11 @@ import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.Platform;
+import org.eclipse.jface.text.IDocument;
 import org.eclipse.ui.IViewReference;
 import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.ide.IDE;
-import org.eclipse.ui.tests.harness.util.DisplayHelper;
 import org.eclipse.ui.texteditor.ITextEditor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -102,9 +102,9 @@ public class TestLanguageServers {
 		file.create("ERROR".getBytes(), true, false, null);
 		ITextEditor editor = (ITextEditor) IDE
 				.openEditor(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage(), file);
-		DisplayHelper.sleep(2000); // Give time for LS to initialize enough before making edit and sending a
-									// didChange
-		editor.getDocumentProvider().getDocument(editor.getEditorInput()).set("a<");
+		IDocument document = editor.getDocumentProvider().getDocument(editor.getEditorInput());
+		Utils.waitForLanguageServer(document, "org.eclipse.wildwebdeveloper.jsts", 20000);
+		document.set("a<");
 		assertTrue(Utils.waitForDiagnostic(file, 5000), "Diagnostic not published");
 	}
 

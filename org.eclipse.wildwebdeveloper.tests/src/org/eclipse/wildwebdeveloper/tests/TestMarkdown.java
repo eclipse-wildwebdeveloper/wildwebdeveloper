@@ -519,15 +519,7 @@ class TestMarkdown {
 		/*
 		 * ensure Markdown Language Server is started and connected
 		 */
-		final var markdownLS = new AtomicReference<LanguageServerWrapper>();
-		DisplayHelper.waitForCondition(display, 10_000, () -> {
-			markdownLS.set(LanguageServiceAccessor.getStartedWrappers(doc, null, false).stream() //
-					.filter(w -> "org.eclipse.wildwebdeveloper.markdown".equals(w.serverDefinition.id)) //
-					.findFirst().orElse(null));
-			return markdownLS.get() != null //
-					&& markdownLS.get().isActive() //
-					&& markdownLS.get().isConnectedTo(LSPEclipseUtils.toUri(doc));
-		});
+		Utils.waitForLanguageServer(doc, "org.eclipse.wildwebdeveloper.markdown", 10_000);
 
 		// Wait until all expected diagnostics are present (by message fragments)
 		DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), 15_000, () -> {
@@ -586,15 +578,7 @@ class TestMarkdown {
 		IDocument document = editor.getDocumentProvider().getDocument(editor.getEditorInput());
 
 		// Ensure Markdown Language Server is started and connected
-		var markdownLS = new AtomicReference<LanguageServerWrapper>();
-		assertTrue(DisplayHelper.waitForCondition(display, 10_000, () -> {
-			markdownLS.set(LanguageServiceAccessor.getStartedWrappers(document, null, false).stream() //
-					.filter(w -> "org.eclipse.wildwebdeveloper.markdown".equals(w.serverDefinition.id)) //
-					.findFirst().orElse(null));
-			return markdownLS.get() != null //
-					&& markdownLS.get().isActive() //
-					&& markdownLS.get().isConnectedTo(LSPEclipseUtils.toUri(document));
-		}), "Markdown LS did not start");
+		Utils.waitForLanguageServer(document, "org.eclipse.wildwebdeveloper.markdown", 10_000);
 
 		// Trigger content assist at the end of '##'
 		int offset = document.get().indexOf("##") + 2;

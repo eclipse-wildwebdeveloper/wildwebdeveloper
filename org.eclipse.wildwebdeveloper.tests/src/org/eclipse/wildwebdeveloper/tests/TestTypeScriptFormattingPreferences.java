@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2025 Vegard IT GmbH and others.
+ * Copyright (c) 2025, 2026 Vegard IT GmbH and others.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse License 2.0
@@ -78,8 +78,7 @@ class TestTypeScriptFormattingPreferences {
 		var editor = (AbstractTextEditor) IDE.openEditor(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage(), file);
 		IDocument document = LSPEclipseUtils.getDocument(editor);
 
-		// Give the LS time to initialize and connect to the document
-		DisplayHelper.sleep(2000);
+		Utils.waitForLanguageServer(document, JSTSLanguageServer.JSTS_LANGUAGE_SERVER_ID, 20000);
 
 		// Acquire the running JS/TS language server for this document (filter strictly by definition id)
 		LanguageServerDefinition jstsDef = LanguageServersRegistry.getInstance().getDefinition(JSTSLanguageServer.JSTS_LANGUAGE_SERVER_ID);

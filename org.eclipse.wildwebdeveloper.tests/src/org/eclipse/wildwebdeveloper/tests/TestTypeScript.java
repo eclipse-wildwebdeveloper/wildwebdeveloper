@@ -36,7 +36,6 @@ import org.eclipse.ui.IViewReference;
 import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.ide.IDE;
-import org.eclipse.ui.tests.harness.util.DisplayHelper;
 import org.eclipse.ui.texteditor.AbstractTextEditor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -65,8 +64,7 @@ public class TestTypeScript {
 		AbstractTextEditor editor = (AbstractTextEditor) IDE
 				.openEditor(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage(), file);
 		IDocument document = LSPEclipseUtils.getDocument(editor);
-		DisplayHelper.sleep(2000); // Give time for LS to initialize enough before making edit and sending a
-									// didChange
+		Utils.waitForLanguageServer(document, "org.eclipse.wildwebdeveloper.jsts", 20000);
 		HoverParams params = new HoverParams(new TextDocumentIdentifier(LSPEclipseUtils.toUri(document).toString()),
 				new Position(0, 18));
 
