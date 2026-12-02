@@ -22,7 +22,6 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.util.Properties;
 
-import org.eclipse.core.internal.runtime.InternalPlatform;
 import org.eclipse.core.runtime.FileLocator;
 import org.eclipse.core.runtime.IPath;
 import org.eclipse.core.runtime.Path;
@@ -34,7 +33,6 @@ import org.eclipse.wildwebdeveloper.embedder.node.NodeJSManager;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-@SuppressWarnings("restriction")
 @ExtendWith(AllCleanRule.class)
 public class TestNodeJsEmbedder {
 
@@ -127,8 +125,7 @@ public class TestNodeJsEmbedder {
 				? new File(userLocation.getURL().getFile(), NodeJSManager.NODE_ROOT_DIRECTORY)
 				: null;
 
-		IPath stateLocationPath = InternalPlatform.getDefault()
-				.getStateLocation(Platform.getBundle(Activator.PLUGIN_ID));
+		IPath stateLocationPath = Platform.getStateLocation(Platform.getBundle(Activator.PLUGIN_ID));
 		assertNotNull(stateLocationPath, "State location cannot be found for plugin \"" + Activator.PLUGIN_ID + "\"");
 		File stateLocationFile = stateLocationPath.toFile();
 

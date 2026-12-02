@@ -58,7 +58,6 @@ import org.eclipse.debug.core.ILaunchConfiguration;
 import org.eclipse.debug.core.ILaunchManager;
 import org.eclipse.debug.core.model.IDebugTarget;
 import org.eclipse.debug.core.model.IProcess;
-import org.eclipse.debug.internal.ui.DebugUIPlugin;
 import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.lsp4e.LanguageServerPlugin;
 import org.eclipse.lsp4e.debug.DSPPlugin;
@@ -68,6 +67,7 @@ import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.ide.IDE;
 import org.eclipse.ui.part.FileEditorInput;
+import org.eclipse.wildwebdeveloper.Activator;
 import org.eclipse.wildwebdeveloper.debug.LaunchConstants;
 import org.eclipse.wildwebdeveloper.debug.Messages;
 import org.eclipse.wildwebdeveloper.embedder.node.NodeJSManager;
@@ -79,7 +79,6 @@ import com.google.gson.reflect.TypeToken;
 /**
  * A generic LaunchDelegate for vscode-js-debug adapters  
  */
-@SuppressWarnings("restriction")
 public abstract class VSCodeJSDebugDelegate extends DSPLaunchDelegate {
 
 	// see https://github.com/Microsoft/vscode-node-debug/blob/master/src/node/nodeDebug.ts LaunchRequestArguments
@@ -397,7 +396,7 @@ public abstract class VSCodeJSDebugDelegate extends DSPLaunchDelegate {
 				final File directory = parentDirectory;
 				
 				Display.getDefault().syncExec(() -> {
-					MessageDialog dialog = new MessageDialog(DebugUIPlugin.getShell(),
+					MessageDialog dialog = new MessageDialog(Activator.getShell(),
 							Messages.NodeDebug_TSConfirError_Title, null, dialogMessage, MessageDialog.QUESTION_WITH_CANCEL,
 							2, editTSConfig,
 							Messages.NodeDebug_TSConfirError_StartDebuggingAsIs, Messages.NodeDebug_TSConfirError_Cancel);

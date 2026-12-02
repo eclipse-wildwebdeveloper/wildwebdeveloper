@@ -32,8 +32,8 @@ import org.eclipse.debug.core.ILaunchConfigurationType;
 import org.eclipse.debug.core.ILaunchConfigurationWorkingCopy;
 import org.eclipse.debug.core.ILaunchManager;
 import org.eclipse.debug.internal.ui.DebugUIPlugin;
-import org.eclipse.debug.internal.ui.launchConfigurations.LaunchConfigurationSelectionDialog;
 import org.eclipse.debug.ui.DebugUITools;
+import org.eclipse.debug.ui.IDebugModelPresentation;
 import org.eclipse.debug.ui.ILaunchShortcut2;
 import org.eclipse.jface.dialogs.ErrorDialog;
 import org.eclipse.jface.dialogs.IDialogConstants;
@@ -42,6 +42,7 @@ import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.IEditorInput;
 import org.eclipse.ui.IEditorPart;
+import org.eclipse.ui.dialogs.ElementListSelectionDialog;
 import org.eclipse.ui.part.FileEditorInput;
 import org.eclipse.wildwebdeveloper.util.FileUtils;
 
@@ -167,11 +168,19 @@ public abstract class AbstractDebugAdapterLaunchShortcut implements ILaunchShort
 		} else if (configurations.length == 1) {
 			Display.getDefault().asyncExec(() -> DebugUITools.launch(configurations[0], mode));
 		} else if (configurations.length > 1) {
-			LaunchConfigurationSelectionDialog dialog = new LaunchConfigurationSelectionDialog(
-					Display.getDefault().getActiveShell(), configurations);
-			if (dialog.open() == IDialogConstants.OK_ID) {
-				launch(mode,
-						Arrays.asList(dialog.getResult()).toArray(new ILaunchConfiguration[dialog.getResult().length]), launchableFile);
+			IDebugModelPresentation labelProvider = DebugUITools.newDebugModelPresentation();
+			try {
+				ElementListSelectionDialog dialog = new ElementListSelectionDialog(
+						Display.getDefault().getActiveShell(), labelProvider);
+				dialog.setTitle(Messages.LaunchConfigurationSelectionDialog_title);
+				dialog.setMessage(Messages.LaunchConfigurationSelectionDialog_message);
+				dialog.setElements(configurations);
+				if (dialog.open() == IDialogConstants.OK_ID
+						&& dialog.getFirstResult() instanceof ILaunchConfiguration selected) {
+					launch(mode, new ILaunchConfiguration[] { selected }, launchableFile);
+				}
+			} finally {
+				labelProvider.dispose();
 			}
 		}
 	}
