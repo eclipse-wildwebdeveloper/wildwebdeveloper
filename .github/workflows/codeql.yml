@@ -43,7 +43,9 @@ jobs:
         - language: actions
           build-mode: none
         - language: java-kotlin
-          build-mode: none
+          # buildless analysis can't resolve the p2 dependencies of the Tycho build,
+          # which makes types unknown and causes false unused/unread results
+          build-mode: manual
         - language: javascript-typescript
           build-mode: none
         #- language: python
@@ -97,6 +99,11 @@ jobs:
         build-mode: ${{ matrix.build-mode }}
         # https://docs.github.com/en/code-security/code-scanning/creating-an-advanced-setup-for-code-scanning/customizing-your-advanced-setup-for-code-scanning#using-queries-in-ql-packs
         queries: +security-and-quality
+
+
+    - name: "Build: Java sources for CodeQL"
+      if: matrix.build-mode == 'manual'
+      run: ./mvnw -B -ntp compile
 
 
     - name: Perform CodeQL Analysis
