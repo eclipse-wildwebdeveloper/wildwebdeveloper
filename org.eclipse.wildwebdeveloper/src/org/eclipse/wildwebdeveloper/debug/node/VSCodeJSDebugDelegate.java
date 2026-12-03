@@ -18,19 +18,15 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.lang.reflect.Type;
-import java.net.ServerSocket;
 import java.net.URL;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.time.Instant;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 import org.eclipse.core.resources.IContainer;
@@ -49,15 +45,10 @@ import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.Platform;
 import org.eclipse.core.runtime.SubMonitor;
 import org.eclipse.core.variables.VariablesPlugin;
-import org.eclipse.debug.core.DebugEvent;
-import org.eclipse.debug.core.DebugException;
 import org.eclipse.debug.core.DebugPlugin;
-import org.eclipse.debug.core.IDebugEventSetListener;
 import org.eclipse.debug.core.ILaunch;
 import org.eclipse.debug.core.ILaunchConfiguration;
 import org.eclipse.debug.core.ILaunchManager;
-import org.eclipse.debug.core.model.IDebugTarget;
-import org.eclipse.debug.core.model.IProcess;
 import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.lsp4e.LanguageServerPlugin;
 import org.eclipse.lsp4e.debug.DSPPlugin;
@@ -173,12 +164,7 @@ public abstract class VSCodeJSDebugDelegate extends DSPLaunchDelegate {
 		try {
 			URL fileURL = FileLocator.toFileURL(getClass().getResource(NODE_DEBUG_CMD));
 			File file = new File(fileURL.getPath());
-			int port = 0;
-			try (ServerSocket serverSocket = new ServerSocket(0)) {
-				port = serverSocket.getLocalPort();
-			} catch (IOException ex) {
-				ILog.get().error(ex.getMessage(), ex);
-			}
+			int port = DebugAdapter.findFreePort();
 			File cwdFile = cwd == null || cwd.isBlank() ? new File(System.getProperty("user.dir")) : new File(cwd); //$NON-NLS-1$
 			Map<String, String> processEnv = new HashMap<>(System.getenv());
 			processEnv.put("DA_TEST_DISABLE_TELEMETRY", Boolean.TRUE.toString());
@@ -187,58 +173,18 @@ public abstract class VSCodeJSDebugDelegate extends DSPLaunchDelegate {
 			// while the adapter's internal servers bind 127.0.0.1 explicitly, which
 			// breaks the debuggee's internal connections to the adapter and hangs
 			// debug launches. Bind 127.0.0.1 explicitly to keep everything IPv4.
-			Process vscodeJsDebugExec = DebugPlugin.exec(new String[] { NodeJSManager.getNodeJsLocation().getAbsolutePath(), file.getAbsolutePath(), Integer.toString(port), "127.0.0.1" }, cwdFile, processEnv.entrySet().stream().map(entry -> entry.getKey() + '=' + entry.getValue()).toArray(String[]::new), false);
-			IProcess vscodeJsDebugIProcess = DebugPlugin.newProcess(launch, vscodeJsDebugExec, "debug adapter");
-			AtomicReference<String> host = new AtomicReference<>(); // sometimes ::1, sometimes 127.0.0.1...
-			String portSuffix = ":" + port;
-			// The "listening <host>:<port>" announcement may be delivered split across
-			// several stream monitor callbacks, so the output is accumulated and the
-			// whole buffer is parsed on every callback instead of each chunk alone.
-			StringBuilder adapterOutput = new StringBuilder();
-			vscodeJsDebugIProcess.getStreamsProxy().getOutputStreamMonitor().addListener((text, _) -> {
-				if (text == null || text.isEmpty()) {
-					return;
-				}
-				synchronized (adapterOutput) {
-					adapterOutput.append(text);
-					if (host.get() == null) {
-						int listeningIndex = adapterOutput.indexOf("listening"); //$NON-NLS-1$
-						if (listeningIndex >= 0) {
-							for (String word : adapterOutput.substring(listeningIndex).split("\\s+")) { //$NON-NLS-1$
-								if (word.endsWith(portSuffix)) {
-									host.set(word.substring(0, word.length() - portSuffix.length()));
-									break;
-								}
-							}
-						}
-					}
-				}
-			});
-			// Surface the debug adapter's stderr in the error log: it is otherwise only
-			// visible in the consoles and makes remote/troubleshooted launches hard to diagnose.
-			vscodeJsDebugIProcess.getStreamsProxy().getErrorStreamMonitor().addListener((text, _) -> {
-				if (text != null && !text.isEmpty()) {
-					ILog.get().warn("Debug adapter (stderr): " + text.trim()); //$NON-NLS-1$
-					System.err.println("Debug adapter (stderr): " + text.trim()); //$NON-NLS-1$
-				}
-			});
-			Instant deadline = Instant.now().plus(Duration.ofSeconds(10));
-			while (host.get() == null && Instant.now().isBefore(deadline)) {
-				try {
-					Thread.sleep(100);
-				} catch (InterruptedException e) {
-					Thread.currentThread().interrupt();
-					break;
-				}
-			}
-			if (host.get() == null) {
-				String outputSoFar;
-				synchronized (adapterOutput) {
-					outputSoFar = adapterOutput.toString();
-				}
+			DebugAdapter adapter = DebugAdapter.start(launch,
+					new String[] { NodeJSManager.getNodeJsLocation().getAbsolutePath(), file.getAbsolutePath(),
+							Integer.toString(port), "127.0.0.1" }, //$NON-NLS-1$
+					cwdFile, processEnv.entrySet().stream().map(entry -> entry.getKey() + '=' + entry.getValue())
+							.toArray(String[]::new),
+					port);
+			adapter.logErrorOutput();
+			String host = adapter.awaitListening(Duration.ofSeconds(10));
+			if (host == null) {
 				// Attaching with a null host falls back to the loopback address
 				ILog.get().warn("Debug adapter did not report a listening port in time, falling back to the loopback address. Adapter output so far: '" //$NON-NLS-1$
-						+ outputSoFar + "'"); //$NON-NLS-1$
+						+ adapter.getOutput() + "'"); //$NON-NLS-1$
 			}
 
 			// The DSP attach + DAP handshake (LSP4E DSPDebugTarget.initialize) waits for
@@ -254,12 +200,9 @@ public abstract class VSCodeJSDebugDelegate extends DSPLaunchDelegate {
 					return; // launch completed in time
 				}
 				if (!launchMonitor.isCanceled()) {
-					String outputSoFar;
-					synchronized (adapterOutput) {
-						outputSoFar = adapterOutput.toString();
-					}
+					String outputSoFar = adapter.getOutput();
 					StringBuilder dump = new StringBuilder("Debug adapter launch did not complete within 2 minutes, canceling." //$NON-NLS-1$
-							+ " Debug adapter process alive: " + vscodeJsDebugExec.isAlive() //$NON-NLS-1$
+							+ " Debug adapter process alive: " + adapter.isAlive() //$NON-NLS-1$
 							+ ", output so far: '" + outputSoFar + "'.\n"); //$NON-NLS-1$ //$NON-NLS-2$
 					Thread.getAllStackTraces().forEach((thread, stack) -> {
 						dump.append('"').append(thread.getName()).append('"') //
@@ -277,7 +220,7 @@ public abstract class VSCodeJSDebugDelegate extends DSPLaunchDelegate {
 			watchdog.start();
 			DSPLaunchDelegateLaunchBuilder builder = new DSPLaunchDelegateLaunchBuilder(configuration, mode, launch,
 					launchMonitor);
-			builder.setAttachDebugAdapter(host.get(), port);
+			builder.setAttachDebugAdapter(host, port);
 			builder.setMonitorDebugAdapter(configuration.getAttribute(DSPPlugin.ATTR_DSP_MONITOR_DEBUG_ADAPTER, false));
 			builder.setDspParameters(param);
 			try {
@@ -285,26 +228,7 @@ public abstract class VSCodeJSDebugDelegate extends DSPLaunchDelegate {
 			} finally {
 				watchdog.interrupt();
 			}
-			IDebugEventSetListener shutdownParentOnCompletion = new IDebugEventSetListener() {
-				@Override
-				public void handleDebugEvents(DebugEvent[] events) {
-					if (Arrays.stream(events).anyMatch(event ->
-					event.getKind() == DebugEvent.TERMINATE &&
-					event.getSource() instanceof final IDebugTarget target &&
-					target.getLaunch() == launch)) {
-						if (Arrays.stream(launch.getDebugTargets()).allMatch(IDebugTarget::isTerminated)
-							&& List.of(vscodeJsDebugIProcess).equals(Arrays.stream(launch.getProcesses()).filter(Predicate.not(IProcess::isTerminated)).toList())) {
-								try {
-									vscodeJsDebugIProcess.terminate();
-								} catch (DebugException ex) {
-									vscodeJsDebugExec.destroy();
-								} 
-								DebugPlugin.getDefault().removeDebugEventListener(this);
-							}
-					}
-				}
-			};
-			DebugPlugin.getDefault().addDebugEventListener(shutdownParentOnCompletion);
+			adapter.terminateWithLaunch();
 		} catch (IOException ex) {
 			LanguageServerPlugin.logError(ex);
 		}
