@@ -25,6 +25,11 @@ spec:
       requests:
         memory: "4Gi"
         cpu: "1000m"
+    volumeMounts:
+    - name: settings-xml
+      mountPath: /home/jenkins/.m2/settings.xml
+      subPath: settings.xml
+      readOnly: true
   - name: jnlp
     volumeMounts:
     - name: volume-known-hosts
@@ -193,6 +198,7 @@ def void mvn() {
       -Dmaven.test.error.ignore=true \
       -Dmaven.test.failure.ignore=true \
       -Dmaven.repo.local=$WORKSPACE/.m2/repository \
+      -s /home/jenkins/.m2/settings.xml \
       -Dgithub.api.token="${GITHUB_API_TOKEN}" \
       -Dtycho.pgp.signer.bc.secretKeys="${KEYRING}" \
     '''
