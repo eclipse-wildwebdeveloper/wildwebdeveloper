@@ -203,6 +203,27 @@
             name="%XMLValidationPreferencePage.name">
             <keywordReference id="org.eclipse.wildwebdeveloper.xml.ui.xmlvalidation"/>
          </page>
+         <page
+            category="org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.XMLPreferencePage"
+            class="org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.filerules.XMLFileRulesPreferencePage"
+            id="org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.filerules.XMLFileRulesPreferencePage"
+            name="%XMLFileRulesPreferencePage.name">
+            <keywordReference id="org.eclipse.wildwebdeveloper.xml.ui.xmlfilerules"/>
+         </page>
+         <page
+            category="org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.filerules.XMLFileRulesPreferencePage"
+            class="org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.filerules.colors.XMLColorsPreferencePage"
+            id="org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.filerules.colors.XMLColorsPreferencePage"
+            name="%XMLColorsPreferencePage.name">
+            <keywordReference id="org.eclipse.wildwebdeveloper.xml.ui.xmlcolors"/>
+         </page>
+         <page
+            category="org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.filerules.XMLFileRulesPreferencePage"
+            class="org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.filerules.references.XMLReferencesPreferencePage"
+            id="org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.filerules.references.XMLReferencesPreferencePage"
+            name="%XMLReferencesPreferencePage.name">
+            <keywordReference id="org.eclipse.wildwebdeveloper.xml.ui.xmlreferences"/>
+         </page>
 	</extension>
 
 	<!-- Keywords for preference and properties pages -->
@@ -219,6 +240,15 @@
 		<keyword
 			label="%XMLValidationPreferencesPage.preferenceKeywords.xmlvalidation"
 			id="org.eclipse.wildwebdeveloper.xml.ui.xmlvalidation"/>
+		<keyword
+			label="%XMLFileRulesPreferencePage.preferenceKeywords.xmlfilerules"
+			id="org.eclipse.wildwebdeveloper.xml.ui.xmlfilerules"/>
+		<keyword
+			label="%XMLColorsPreferencePage.preferenceKeywords.xmlcolors"
+			id="org.eclipse.wildwebdeveloper.xml.ui.xmlcolors"/>
+		<keyword
+			label="%XMLReferencesPreferencePage.preferenceKeywords.xmlreferences"
+			id="org.eclipse.wildwebdeveloper.xml.ui.xmlreferences"/>
     </extension>
 
 	<extension
