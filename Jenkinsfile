@@ -130,7 +130,7 @@ BRANCH_NAME=${env.BRANCH_NAME}
                 }
               }
               if (env.PROMOTE == 'true') {
-                stash includes: '.mvn/**,pom.xml,**/pom.xml,repository/target/repository/**,org.eclipse.wildwebdeveloper.xml/**,*.feature/feature.xml,*.feature/feature.properties,*.feature/build.properties', name: 'container-stash'
+                stash includes: '.mvn/**,pom.xml,repository/promote/pom.xml,repository/target/repository/**', name: 'container-stash'
               }
             } else {
               mvn()
@@ -211,7 +211,7 @@ def void promote() {
     verify \
     -B \
     -ntp \
-    -pl :promote \
+    -f repository/promote/pom.xml \
     -Ppromote \
     -Dbuild.type=$BUILD_TYPE \
     -Dgit.commit=$GIT_COMMIT \
