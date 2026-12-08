@@ -12,9 +12,6 @@
    <feature id="org.eclipse.tm4e.feature" version="0.0.0">
       <category name="Dependencies"/>
    </feature>
-   <bundle id="org.eclipse.wildwebdeveloper.tests" version="0.0.0">
-      <category name="Sources"/>
-   </bundle>
    <bundle id="org.eclipse.ui.genericeditor" version="0.0.0">
       <category name="Dependencies"/>
    </bundle>
@@ -61,6 +58,4 @@
       <category name="Dependencies"/>
    </bundle>
    <category-def name="Wild Web Developer" label="Eclipse Wild Web Developer - Web Dev in Eclipse IDE"/>
-   <category-def name="Dependencies" label="Transitive Dependencies (no need to install directly)"/>
-   <category-def name="Sources" label="Sources and Tests (for integrators)"/>
-</site>
+   <category-def name="Dependencies" label="Transitive Dependencies (no need to install directly)"/></site>
