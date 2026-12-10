@@ -82,6 +82,10 @@ jobs:
       uses: stCarolas/setup-maven@12eb41b233df95d49b0c11fc1b5bc8312e5d4ce0 # v5.1
       with:
         maven-version: 3.9.16
+    - name: Set up Node.js 26
+      uses: actions/setup-node@v7
+      with:
+        node-version: 26
     - name: Cache local Maven repository
       uses: actions/cache@v6
       with:
