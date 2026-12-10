@@ -90,6 +90,13 @@ jobs:
         java-version: 25
 
 
+    - name: "Install: Node 26 🍵"
+      uses: actions/setup-node@v7
+      if: matrix.language == 'java-kotlin'
+      with:
+        node-version: 26
+
+
     # https://docs.github.com/en/code-security/code-scanning
     - name: Initialize CodeQL
       uses: github/codeql-action/init@v4.39.5  # https://github.com/github/codeql-action
