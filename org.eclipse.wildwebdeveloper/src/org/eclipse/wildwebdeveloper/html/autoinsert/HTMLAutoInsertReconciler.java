@@ -32,7 +32,7 @@ import org.eclipse.swt.widgets.Display;
 import org.eclipse.wildwebdeveloper.Activator;
 import org.eclipse.wildwebdeveloper.html.HTMLLanguageServerAPI;
 import org.eclipse.wildwebdeveloper.html.autoinsert.AutoInsertParams.AutoInsertKind;
-import org.eclipse.wildwebdeveloper.util.EditorSnapshot;
+import org.eclipse.wildwebdeveloper.internal.EditorSnapshot;
 
 /**
  * {@link IReconciler} implementation used to support auto close tags / auto

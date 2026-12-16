@@ -10,7 +10,7 @@
  * Contributors:
  *   Lars Vogel (Vogella GmbH) - initial implementation
  *******************************************************************************/
-package org.eclipse.wildwebdeveloper.util;
+package org.eclipse.wildwebdeveloper.internal;
 
 import org.eclipse.jface.text.IDocument;
 import org.eclipse.jface.text.IDocumentExtension4;
