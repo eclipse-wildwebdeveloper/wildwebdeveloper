@@ -12,15 +12,9 @@
 package org.eclipse.wildwebdeveloper.xml.internal.commands;
 
 import java.util.List;
-import java.util.Map;
 
 import org.eclipse.lsp4j.Command;
-import org.eclipse.lsp4j.jsonrpc.json.adapters.EitherTypeAdapter;
-import org.eclipse.lsp4j.jsonrpc.json.adapters.EnumTypeAdapter;
-
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonElement;
+import org.eclipse.wildwebdeveloper.xml.internal.JsonUtils;
 
 /**
  * Arguments utilities.
@@ -29,8 +23,6 @@ import com.google.gson.JsonElement;
  *
  */
 public class ArgumentsUtils {
-
-	private static Gson gson = getDefaultGsonBuilder().create();
 
 	/**
 	 * Returns the object from the given index as a given class type and null
@@ -50,7 +42,7 @@ public class ArgumentsUtils {
 		if (obj == null) {
 			throw new IllegalArgumentException("Cannot find command argument at " + index);
 		}
-		return toModel(obj, clazz);
+		return JsonUtils.toModel(obj, clazz);
 	}
 
 	/**
@@ -66,31 +58,6 @@ public class ArgumentsUtils {
 			return null;
 		}
 		return arguments.get(index);
-	}
-
-	private static <T> T toModel(Object object, Class<T> clazz) {
-		if (object == null) {
-			return null;
-		}
-		if (clazz == null) {
-			throw new IllegalArgumentException("Class can not be null");
-		}
-		if (object instanceof JsonElement) {
-			return gson.fromJson((JsonElement) object, clazz);
-		}
-		if (object instanceof Map) {
-			return gson.fromJson(gson.toJsonTree(object), clazz);
-		}
-		if (clazz.isInstance(object)) {
-			return clazz.cast(object);
-		}
-		return null;
-	}
-
-	private static GsonBuilder getDefaultGsonBuilder() {
-		return new GsonBuilder() //
-				.registerTypeAdapterFactory(new EnumTypeAdapter.Factory()) //
-				.registerTypeAdapterFactory(new EitherTypeAdapter.Factory());
 	}
 
 }

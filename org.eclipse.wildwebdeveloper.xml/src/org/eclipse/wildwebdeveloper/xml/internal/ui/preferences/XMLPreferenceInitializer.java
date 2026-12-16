@@ -15,6 +15,7 @@ import static org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.XMLPrefer
 import static org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.XMLPreferenceClientConstants.XML_PREFERENCES_AUTO_INSERT_QUOTE_ATTRIBUTES;
 import static org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.XMLPreferenceServerConstants.XML_PREFERENCES_CATAGLOGS;
 import static org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.XMLPreferenceServerConstants.XML_PREFERENCES_CODEMININGS_ENABLED;
+import static org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.XMLPreferenceServerConstants.XML_PREFERENCES_COLORS;
 import static org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.XMLPreferenceServerConstants.XML_PREFERENCES_DOWNLOAD_EXTERNAL_RESOURCES;
 import static org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.XMLPreferenceServerConstants.XML_PREFERENCES_FOLDING_INCLUDE_CLOSING_TAG_IN_FOLD;
 import static org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.XMLPreferenceServerConstants.XML_PREFERENCES_FORMAT_CLOSING_BRACKET_NEW_LINE;
@@ -35,6 +36,7 @@ import static org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.XMLPrefer
 import static org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.XMLPreferenceServerConstants.XML_PREFERENCES_FORMAT_TRIM_FINAL_NEWLINES;
 import static org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.XMLPreferenceServerConstants.XML_PREFERENCES_FORMAT_TRIM_TRAILING_WHITESPACE;
 import static org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.XMLPreferenceServerConstants.XML_PREFERENCES_FORMAT_XSI_SCHEMA_LOCATION_SPLIT;
+import static org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.XMLPreferenceServerConstants.XML_PREFERENCES_REFERENCES;
 import static org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.XMLPreferenceServerConstants.XML_PREFERENCES_VALIDATION_DISALLOW_DOCTYPE_DECL;
 import static org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.XMLPreferenceServerConstants.XML_PREFERENCES_VALIDATION_ENABLED;
 import static org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.XMLPreferenceServerConstants.XML_PREFERENCES_VALIDATION_NAMESPACES_ENABLED;
@@ -50,7 +52,10 @@ import org.eclipse.core.runtime.preferences.AbstractPreferenceInitializer;
 import org.eclipse.jface.dialogs.MessageDialogWithToggle;
 import org.eclipse.jface.preference.IPreferenceStore;
 import org.eclipse.wildwebdeveloper.xml.internal.Activator;
+import org.eclipse.wildwebdeveloper.xml.internal.JsonUtils;
 import org.eclipse.wildwebdeveloper.xml.internal.commands.AssociateGrammarDialog;
+import org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.filerules.colors.XMLColorsEntry;
+import org.eclipse.wildwebdeveloper.xml.internal.ui.preferences.filerules.references.XMLReferencesEntry;
 
 /**
  * XML preference initializer.
@@ -60,7 +65,7 @@ public class XMLPreferenceInitializer extends AbstractPreferenceInitializer {
 
 	private static final IPreferenceStore STORE = Activator.getDefault().getPreferenceStore();
 
-	private static final List<String> DEFAULT_PRESERVE_SPACE = Arrays.asList(//
+	private static final String DEFAULT_PRESERVE_SPACE = Arrays.asList(//
 			"xsl:text", //
 			"xsl:comment", //
 			"xsl:processing-instruction", //
@@ -69,7 +74,39 @@ public class XMLPreferenceInitializer extends AbstractPreferenceInitializer {
 			"screen", //
 			"synopsis", //
 			"pre", //
-			"xd:pre");
+			"xd:pre").stream() //
+			.collect(Collectors.joining(","));
+
+	public static final List<XMLColorsEntry> DEFAULT_COLORS = List.of(//
+			// Android colors
+			new XMLColorsEntry() //
+					.setPattern("**/colors.xml") //
+					.addExpression("//color/text()"));
+
+	public static final List<XMLReferencesEntry> DEFAULT_REFERENCES = List.of(//
+			// DocBook 4 with DTD -//OASIS//DTD DocBook XML
+			new XMLReferencesEntry() //
+					.setPublicId(List.of("-//OASIS//DTD DocBook XML*")) //
+					.addExpression("xref/@linkend", "@id"),
+			// DocBook 5 with http://docbook.org/ns/docbook namespace
+			new XMLReferencesEntry() //
+					.setNamespaceURI(List.of("http://docbook.org/ns/docbook")) //
+					.addExpression("xref/@linkend", "@xml:id"),
+			// TEI (Text Encoding Initiative)
+			new XMLReferencesEntry() //
+					.setNamespaceURI(List.of("http://www.tei-c.org/ns/1.0")) //
+					.setPrefix("#") //
+					.addExpression("@resp", "persName/@xml:id") //
+					.addExpression("@corresp", "@xml:id"),
+			// Java Servlet web.xml
+			new XMLReferencesEntry() //
+					.setPattern("**/web.xml") //
+					.setNamespaceURI(List.of("http://xmlns.jcp.org/xml/ns/javaee", "http://java.sun.com/xml/ns/javaee",
+							"http://java.sun.com/xml/ns/j2ee")) //
+					.setPrefix(null) //
+					.addExpression("servlet-mapping/servlet-name/text()", "servlet/servlet-name/text()") //
+					.addExpression("filter-mapping/filter-name/text()", "filter/filter-name/text()") //
+					.addExpression("error-page/exception-type/text()", "//servlet/servlet-class/text()"));
 
 	@Override
 	public void initializeDefaultPreferences() {
@@ -97,8 +134,7 @@ public class XMLPreferenceInitializer extends AbstractPreferenceInitializer {
 		STORE.setDefault(XML_PREFERENCES_FORMAT_INSERT_FINAL_NEWLINE.preferenceId, false);
 		STORE.setDefault(XML_PREFERENCES_FORMAT_TRIM_FINAL_NEWLINES.preferenceId, false);
 		STORE.setDefault(XML_PREFERENCES_FORMAT_TRIM_TRAILING_WHITESPACE.preferenceId, false);
-		STORE.setDefault(XML_PREFERENCES_FORMAT_PRESERVE_SPACE.preferenceId,
-				DEFAULT_PRESERVE_SPACE.stream().collect(Collectors.joining(",")));
+		STORE.setDefault(XML_PREFERENCES_FORMAT_PRESERVE_SPACE.preferenceId, DEFAULT_PRESERVE_SPACE);
 
 		STORE.setDefault(XML_PREFERENCES_FORMAT_EMPTY_ELEMENTS.preferenceId, "ignore");
 		STORE.setDefault(XML_PREFERENCES_FORMAT_SPACE_BEFORE_EMPTY_CLOSE_TAG.preferenceId, true);
@@ -117,6 +153,13 @@ public class XMLPreferenceInitializer extends AbstractPreferenceInitializer {
 		STORE.setDefault(XML_PREFERENCES_VALIDATION_DISALLOW_DOCTYPE_DECL.preferenceId, false);
 		STORE.setDefault(XML_PREFERENCES_VALIDATION_RESOLVE_EXTERNAL_ENTITIES.preferenceId, false);
 		STORE.setDefault(XML_PREFERENCES_VALIDATION_NO_GRAMMAR.preferenceId, "hint");
+
+		// Colors settings - with default entry for Android colors.xml
+		JsonUtils.setDefault(STORE, XML_PREFERENCES_COLORS.preferenceId, DEFAULT_COLORS);
+
+		// References settings -with default entry for docbook
+		JsonUtils.setDefault(STORE, XML_PREFERENCES_REFERENCES.preferenceId, DEFAULT_REFERENCES);
+
 	}
 
 }
