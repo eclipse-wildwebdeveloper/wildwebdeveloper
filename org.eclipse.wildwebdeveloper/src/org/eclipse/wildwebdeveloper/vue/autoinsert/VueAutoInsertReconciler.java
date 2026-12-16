@@ -30,7 +30,7 @@ import org.eclipse.lsp4e.LanguageServers;
 import org.eclipse.lsp4j.Range;
 import org.eclipse.lsp4j.TextDocumentIdentifier;
 import org.eclipse.swt.widgets.Display;
-import org.eclipse.wildwebdeveloper.util.EditorSnapshot;
+import org.eclipse.wildwebdeveloper.internal.EditorSnapshot;
 import org.eclipse.wildwebdeveloper.vue.VueLanguageServerAPI;
 
 /**
