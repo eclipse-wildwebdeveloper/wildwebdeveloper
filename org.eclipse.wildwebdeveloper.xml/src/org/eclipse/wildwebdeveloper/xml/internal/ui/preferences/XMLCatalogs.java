@@ -56,7 +56,18 @@ public class XMLCatalogs {
 		return res;
 	}
 
-	
+	/** Escapes XML special characters in attribute values and text content. */
+	private static String escapeXml(String str) {
+		if (str == null || str.isEmpty()) {
+			return str;
+		}
+		return str.replace("&", "&amp;")
+				.replace("<", "&lt;")
+				.replace(">", "&gt;")
+				.replace("\"", "&quot;")
+				.replace("'", "&apos;");
+	}
+
 	private static File getWTPExtensionCatalog() {
 		StringBuilder catalogFile = new StringBuilder();
 		catalogFile.append("""
@@ -79,8 +90,14 @@ public class XMLCatalogs {
 						String publicId = element.getAttribute("publicId");
 						URI uri = resolveURI(element);
 						if (publicId != null && uri != null) {
-							catalogFile.append("<public publicId=\"").append(publicId).append("\" uri=\"").append(uri)
+							catalogFile.append("<public publicId=\"").append(escapeXml(publicId)).append("\" uri=\"").append(escapeXml(uri.toString()))
 									.append("\"/>\n");
+							// If public entry has webURL, also create a system entry for it
+							String webURL = element.getAttribute("webURL");
+							if (webURL != null && !webURL.isEmpty()) {
+								catalogFile.append("<system systemId=\"").append(escapeXml(webURL)).append("\" uri=\"").append(escapeXml(uri.toString()))
+										.append("\"/>\n");
+							}
 						}
 						break;
 					}
@@ -88,7 +105,7 @@ public class XMLCatalogs {
 						String namespace = element.getAttribute("systemId");
 						URI uri = resolveURI(element);
 						if (namespace != null && uri != null) {
-							catalogFile.append("<system systemId=\"").append(namespace).append("\" uri=\"").append(uri)
+							catalogFile.append("<system systemId=\"").append(escapeXml(namespace)).append("\" uri=\"").append(escapeXml(uri.toString()))
 									.append("\"/>\n");
 						}
 						break;
@@ -97,7 +114,7 @@ public class XMLCatalogs {
 						String name = element.getAttribute("name");
 						URI uri = resolveURI(element);
 						if (name != null && uri != null) {
-							catalogFile.append("<uri name=\"").append(name).append("\" uri=\"").append(uri)
+							catalogFile.append("<uri name=\"").append(escapeXml(name)).append("\" uri=\"").append(escapeXml(uri.toString()))
 									.append("\"/>\n");
 						}
 						break;
