@@ -12,20 +12,35 @@
  *******************************************************************************/
 package org.eclipse.wildwebdeveloper.tests;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayDeque;
+import java.util.List;
+import java.util.Queue;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+import org.eclipse.core.filebuffers.FileBuffers;
+import org.eclipse.core.filebuffers.ITextFileBufferManager;
+import org.eclipse.core.filebuffers.LocationKind;
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.jface.text.IDocument;
 import org.eclipse.jface.text.TextSelection;
+import org.eclipse.jface.text.source.SourceViewer;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Shell;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.commands.ICommandService;
 import org.eclipse.ui.handlers.IHandlerService;
 import org.eclipse.ui.ide.IDE;
 import org.eclipse.ui.tests.harness.util.DisplayHelper;
 import org.eclipse.ui.texteditor.ITextEditor;
+import org.eclipse.wildwebdeveloper.html.autoinsert.AutoInsertParams;
+import org.eclipse.wildwebdeveloper.html.autoinsert.HTMLAutoInsertReconciler;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -112,24 +127,54 @@ public class TestHTML {
                 .getProject("testHTMLFile" + System.currentTimeMillis());
         project.create(null);
         project.open(null);
-        final IFile file = project.getFile("autoCloseStale.html");
+        // not an HTML file, so that no real language server answers the requests
+        final IFile file = project.getFile("autoCloseStale.txt");
         file.create("<foo\n<bar".getBytes(), true, false, null);
-        ITextEditor editor = (ITextEditor) IDE
-                .openEditor(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage(), file);
-        IDocument document = editor.getDocumentProvider().getDocument(editor.getEditorInput());
-        final int end = document.getLength();
-        editor.getSelectionProvider().setSelection(new TextSelection(document, end, 0));
-        document.replace(end, 0, ">");
-        // moved away before the response can be processed on this thread
-        editor.getSelectionProvider().setSelection(new TextSelection(document, 0, 0));
-        // a second request, answered after the first one
-        editor.getSelectionProvider().setSelection(new TextSelection(document, 4, 0));
-        document.replace(4, 0, ">");
-        editor.getSelectionProvider().setSelection(new TextSelection(document, 5, 0));
-        assertTrue(
-                DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), 5000,
-                        () -> document.get().startsWith("<foo></foo>")),
-                "Autoclose not done");
-        assertFalse(document.get().contains("</bar>"), "Stale response was applied");
+        final CompletableFuture<String> staleResponse = new CompletableFuture<>();
+        final CompletableFuture<String> freshResponse = new CompletableFuture<>();
+        final Queue<CompletableFuture<String>> responses = new ArrayDeque<>(List.of(staleResponse, freshResponse));
+        final HTMLAutoInsertReconciler reconciler = new HTMLAutoInsertReconciler() {
+            @Override
+            protected CompletableFuture<String> requestAutoInsert(IDocument document, AutoInsertParams params) {
+                return responses.remove();
+            }
+        };
+        final Display display = PlatformUI.getWorkbench().getDisplay();
+        final ITextFileBufferManager bufferManager = FileBuffers.getTextFileBufferManager();
+        bufferManager.connect(file.getFullPath(), LocationKind.IFILE, null);
+        final Shell shell = new Shell(display);
+        try {
+            final IDocument document = bufferManager.getTextFileBuffer(file.getFullPath(), LocationKind.IFILE)
+                    .getDocument();
+            final SourceViewer viewer = new SourceViewer(shell, null, SWT.NONE);
+            reconciler.install(viewer);
+            viewer.setDocument(document);
+
+            // first request, for <bar>
+            final int end = document.getLength();
+            viewer.setSelectedRange(end, 0);
+            document.replace(end, 0, ">");
+            viewer.setSelectedRange(end + 1, 0);
+            // second request, for <foo>, invalidates the first one
+            viewer.setSelectedRange(4, 0);
+            document.replace(4, 0, ">");
+            viewer.setSelectedRange(5, 0);
+            assertTrue(responses.isEmpty(), "Both requests should have been sent");
+
+            freshResponse.complete("$0</foo>");
+            assertTrue(DisplayHelper.waitForCondition(display, 5000, () -> "<foo></foo>\n<bar>".equals(document.get())),
+                    "Autoclose not done");
+
+            staleResponse.complete("$0</bar>");
+            // the stale response is processed before anything posted after it
+            final AtomicBoolean drained = new AtomicBoolean();
+            display.asyncExec(() -> drained.set(true));
+            assertTrue(DisplayHelper.waitForCondition(display, 5000, drained::get), "UI queue not drained");
+            assertEquals("<foo></foo>\n<bar>", document.get(), "Stale response was applied");
+        } finally {
+            reconciler.uninstall();
+            shell.dispose();
+            bufferManager.disconnect(file.getFullPath(), LocationKind.IFILE, null);
+        }
     }
 }
