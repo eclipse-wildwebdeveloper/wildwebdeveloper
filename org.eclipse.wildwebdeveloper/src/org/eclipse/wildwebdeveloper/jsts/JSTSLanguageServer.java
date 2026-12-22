@@ -45,6 +45,9 @@ public class JSTSLanguageServer extends ProcessStreamConnectionProviderWithPrefe
 
 	private static final String[] SUPPORTED_SECTIONS = { "typescript", "javascript" };
 
+	/** By default, every handled request is logged as Info, which floods the Eclipse log. */
+	private static final int NATIVE_LOG_VERBOSITY_WARNING = 4;
+
 	private static String tsserverPath;
 
 	private List<String> tsserverCommands = List.of();
@@ -82,7 +85,7 @@ public class JSTSLanguageServer extends ProcessStreamConnectionProviderWithPrefe
 			// language server itself. The script runs the executable for this platform.
 			setCommands(List.of(NodeJSManager.getNodeJsLocation().getAbsolutePath(), nativeTsc.get().toString(), "--lsp",
 					"--stdio"));
-			return null;
+			return Map.of("logVerbosity", NATIVE_LOG_VERBOSITY_WARNING);
 		}
 		setCommands(tsserverCommands);
 
