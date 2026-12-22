@@ -172,12 +172,34 @@ public class JSTSLanguagePreferences {
       settings.fillAsBoolean(inlayHints_includeInlayPropertyDeclarationTypeHints);
       settings.fillAsBoolean(inlayHints_includeInlayVariableTypeHints);
       settings.fillAsBoolean(inlayHints_includeInlayVariableTypeHintsWhenTypeMatchesName);
+      fillNativeInlayHints(settings);
 
       // Code Lens preferences
       settings.fillAsBoolean(implementationsCodeLens_enabled);
       settings.fillAsBoolean(referencesCodeLens_enabled);
       settings.fillAsBoolean(referencesCodeLens_showOnAllFunctions);
       return settings;
+   }
+
+   /**
+    * Adds the inlay hint preferences under the names used by TypeScript 7+. They are always sent along with the ones for
+    * typescript-language-server, as preference changes are sent to all the running servers and each ignores unknown names.
+    */
+   private void fillNativeInlayHints(Settings settings) {
+      IPreferenceStore store = Activator.getDefault().getPreferenceStore();
+      String prefix = section + ".inlayHints.";
+      settings.fillSetting(prefix + "parameterNames.enabled", store.getString(inlayHints_includeInlayParameterNameHints));
+      settings.fillSetting(prefix + "parameterNames.suppressWhenArgumentMatchesName",
+            !store.getBoolean(inlayHints_includeInlayParameterNameHintsWhenArgumentMatchesName));
+      settings.fillSetting(prefix + "parameterTypes.enabled", store.getBoolean(inlayHints_includeInlayFunctionParameterTypeHints));
+      settings.fillSetting(prefix + "variableTypes.enabled", store.getBoolean(inlayHints_includeInlayVariableTypeHints));
+      settings.fillSetting(prefix + "variableTypes.suppressWhenTypeMatchesName",
+            !store.getBoolean(inlayHints_includeInlayVariableTypeHintsWhenTypeMatchesName));
+      settings.fillSetting(prefix + "propertyDeclarationTypes.enabled",
+            store.getBoolean(inlayHints_includeInlayPropertyDeclarationTypeHints));
+      settings.fillSetting(prefix + "functionLikeReturnTypes.enabled",
+            store.getBoolean(inlayHints_includeInlayFunctionLikeReturnTypeHints));
+      settings.fillSetting(prefix + "enumMemberValues.enabled", store.getBoolean(inlayHints_includeInlayEnumMemberValueHints));
    }
 
    public void initializeDefaultPreferences() {

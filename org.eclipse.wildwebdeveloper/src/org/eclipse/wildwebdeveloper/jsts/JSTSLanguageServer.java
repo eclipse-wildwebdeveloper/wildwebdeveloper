@@ -20,10 +20,12 @@ import java.io.File;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.eclipse.core.runtime.FileLocator;
 import org.eclipse.core.runtime.ILog;
@@ -45,6 +47,8 @@ public class JSTSLanguageServer extends ProcessStreamConnectionProviderWithPrefe
 
 	private static String tsserverPath;
 
+	private List<String> tsserverCommands = List.of();
+
 	public JSTSLanguageServer() {
 		super(JSTS_LANGUAGE_SERVER_ID, Activator.getDefault().getPreferenceStore(), SUPPORTED_SECTIONS);
 		List<String> commands = new ArrayList<>();
@@ -56,6 +60,7 @@ public class JSTSLanguageServer extends ProcessStreamConnectionProviderWithPrefe
 			tsserverPath = new File(nodeModules, "typescript/lib/tsserver.js").getAbsolutePath();
 			commands.add(new File(url.getPath()).getAbsolutePath());
 			commands.add("--stdio");
+			tsserverCommands = List.copyOf(commands);
 			setCommands(commands);
 			//URL nodeDependencies = FileLocator.toFileURL(getClass().getResource("/"));
 			//setWorkingDirectory(nodeDependencies.getPath()); // Required for typescript-eslint-language-service to find
@@ -68,6 +73,19 @@ public class JSTSLanguageServer extends ProcessStreamConnectionProviderWithPrefe
 
 	@Override
 	public Object getInitializationOptions(URI rootUri) {
+		// LSP4E calls this right before start(), and it is the first time the project
+		// is known, so this is the place to select the server to run for it.
+		boolean useProjectVersion = TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION_PROJECT.equals(getTypeScriptVersion());
+		Optional<Path> nativeTsc = useProjectVersion ? ProjectTypeScript.findNativeTsc(rootUri) : Optional.empty();
+		if (nativeTsc.isPresent()) {
+			// TypeScript 7+ has no tsserver and no support for its plugins, but is a
+			// language server itself. The script runs the executable for this platform.
+			setCommands(List.of(NodeJSManager.getNodeJsLocation().getAbsolutePath(), nativeTsc.get().toString(), "--lsp",
+					"--stdio"));
+			return null;
+		}
+		setCommands(tsserverCommands);
+
 		Map<String, Object> options = new HashMap<>();
 		// plugins
 		List<TypeScriptPlugin> plugins = new ArrayList<>();
@@ -80,7 +98,7 @@ public class JSTSLanguageServer extends ProcessStreamConnectionProviderWithPrefe
 
 			// If the tsserver path is not explicitly specified, tsserver will use the local
 			// TypeScript version installed as part of the project's dependencies, if found.
-			if (!TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION_PROJECT.equals(getTypeScriptVersion())) {
+			if (!useProjectVersion) {
 				Map<String, String> tsServer = new HashMap<>();
 				tsServer.put("path", tsserverPath);
 				tsServer.put("nodePath", NodeJSManager.getNodeJsLocation().getAbsolutePath());
@@ -103,6 +121,13 @@ public class JSTSLanguageServer extends ProcessStreamConnectionProviderWithPrefe
 
 	@Override
 	protected Object createSettings() {
+		return getSettings();
+	}
+
+	/**
+	 * @return the JavaScript and TypeScript settings, by section
+	 */
+	static Map<String, Object> getSettings() {
 		Map<String, Object> settings = new HashMap<>();
 		// javascript
 		settings.putAll(JSTSLanguagePreferences.JS.getGlobalSettings());
