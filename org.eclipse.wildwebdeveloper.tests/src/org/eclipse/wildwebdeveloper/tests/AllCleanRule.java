@@ -83,7 +83,8 @@ public class AllCleanRule implements BeforeEachCallback, AfterEachCallback {
 
 	/**
 	 * @return the running child processes that are language servers: Node.js
-	 *         ones and the Java one of the XML language server. Other children,
+	 *         ones, the Java one of the XML language server and the native one of
+	 *         TypeScript 7+, which replaces its Node.js launcher. Other children,
 	 *         such as sandboxed image loaders started by GTK, live as long as the
 	 *         workbench.
 	 */
@@ -91,7 +92,7 @@ public class AllCleanRule implements BeforeEachCallback, AfterEachCallback {
 		return ProcessHandle.current().children().filter(ProcessHandle::isAlive).filter(p -> {
 			String name = p.info().command().map(Path::of).map(Path::getFileName).map(Path::toString).orElse("")
 					.replaceFirst("\\.exe$", "");
-			return name.equals("node") || name.equals("java");
+			return name.equals("node") || name.equals("java") || name.equals("tsc");
 		}).toList();
 	}
 
