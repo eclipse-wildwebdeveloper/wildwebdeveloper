@@ -26,11 +26,14 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.ResourcesPlugin;
+import org.eclipse.core.runtime.ILogListener;
+import org.eclipse.core.runtime.Platform;
 import org.eclipse.jface.preference.IPreferenceStore;
 import org.eclipse.jface.text.IDocument;
 import org.eclipse.lsp4e.LSPEclipseUtils;
@@ -71,6 +74,13 @@ class TestTypeScript7 {
 
 	private final IPreferenceStore preferences = Activator.getDefault().getPreferenceStore();
 
+	private final List<String> serverLog = new CopyOnWriteArrayList<>();
+	private final ILogListener logListener = (status, plugin) -> {
+		if (status.getMessage().contains("[LS:JavaScript-TypeScript Language Server]")) {
+			serverLog.add(status.getMessage());
+		}
+	};
+
 	private IProject project;
 
 	@BeforeEach
@@ -78,10 +88,12 @@ class TestTypeScript7 {
 		project = ResourcesPlugin.getWorkspace().getRoot().getProject(getClass().getName() + System.nanoTime());
 		project.create(null);
 		project.open(null);
+		Platform.addLogListener(logListener);
 	}
 
 	@AfterEach
 	void resetPreferences() {
+		Platform.removeLogListener(logListener);
 		preferences.setToDefault(TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION);
 		preferences.setToDefault(JSTSLanguagePreferences.TS.inlayHints_includeInlayVariableTypeHints);
 		preferences.setToDefault(JSTSLanguagePreferences.TS.format_insertSpaceBeforeAndAfterBinaryOperators);
@@ -118,6 +130,9 @@ class TestTypeScript7 {
 		assertTrue(DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), 10000,
 				() -> format(service, id).stream().noneMatch(edit -> " ".equals(edit.getNewText()))),
 				"Formatter preference change not applied");
+
+		assertEquals(List.of(), serverLog.stream().filter(message -> message.contains("[Info]")).toList(),
+				"Info messages of the server have to stay out of the Eclipse log");
 	}
 
 	@Test
