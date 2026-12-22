@@ -3,7 +3,7 @@
     "@angular/language-server": "22.3.4",
     "astro-vscode": "2.17.7",
     "firefox-debugadapter": "2.15.0",
-    "typescript": "6.0.3",
+    "typescript": "7.1.2",
     "typescript-language-server": "6.1.0",
     "ts-lit-plugin": "2.0.2",
     "typescript-plugin-css-modules": "5.3.1",
