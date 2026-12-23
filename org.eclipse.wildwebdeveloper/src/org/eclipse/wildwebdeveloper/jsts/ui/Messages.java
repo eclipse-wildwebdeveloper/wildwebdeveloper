@@ -25,6 +25,7 @@ public class Messages extends NLS {
 	public static String JSTSPreferencePage_typeScriptVersion_eclipse;
 	public static String JSTSPreferencePage_typeScriptVersion_eclipse7;
 	public static String JSTSPreferencePage_typeScriptVersion_project;
+	public static String JSTSPreferencePage_runContentMappers;
 
 	public static String JSTSPreferencePage_eslintNodePath;
 

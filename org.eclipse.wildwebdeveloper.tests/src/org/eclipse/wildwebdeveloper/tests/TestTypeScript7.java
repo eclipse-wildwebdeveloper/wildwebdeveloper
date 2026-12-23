@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -34,6 +35,7 @@ import java.util.function.Predicate;
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IMarker;
 import org.eclipse.core.resources.IProject;
+import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.ILogListener;
 import org.eclipse.core.runtime.Platform;
@@ -42,6 +44,7 @@ import org.eclipse.jface.text.IDocument;
 import org.eclipse.lsp4e.LSPEclipseUtils;
 import org.eclipse.lsp4e.LanguageServerWrapper;
 import org.eclipse.lsp4e.LanguageServers;
+import org.eclipse.lsp4j.DefinitionParams;
 import org.eclipse.lsp4j.DocumentFormattingParams;
 import org.eclipse.lsp4j.FormattingOptions;
 import org.eclipse.lsp4j.InlayHint;
@@ -57,6 +60,7 @@ import org.eclipse.ui.ide.IDE;
 import org.eclipse.ui.tests.harness.util.DisplayHelper;
 import org.eclipse.ui.texteditor.AbstractTextEditor;
 import org.eclipse.wildwebdeveloper.Activator;
+import org.eclipse.wildwebdeveloper.embedder.node.NodeJSManager;
 import org.eclipse.wildwebdeveloper.jsts.EclipseTypeScript;
 import org.eclipse.wildwebdeveloper.jsts.JSTSLanguageServer;
 import org.eclipse.wildwebdeveloper.jsts.ProjectTypeScript;
@@ -100,6 +104,7 @@ class TestTypeScript7 {
 	void resetPreferences() {
 		Platform.removeLogListener(logListener);
 		preferences.setToDefault(TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION);
+		preferences.setToDefault(TYPESCRIPT_PREFERENCES_RUN_CONTENT_MAPPERS);
 		preferences.setToDefault(JSTSLanguagePreferences.TS.inlayHints_includeInlayVariableTypeHints);
 		preferences.setToDefault(JSTSLanguagePreferences.TS.format_insertSpaceBeforeAndAfterBinaryOperators);
 	}
@@ -146,6 +151,84 @@ class TestTypeScript7 {
 				DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), 20000,
 						() -> Arrays.stream(Utils.getDiagnostics(file)).noneMatch(missing)),
 				"Diagnostic not removed after the change of the other file");
+	}
+
+	@Test
+	void testCssModulesContentMapper() throws Exception {
+		preferences.setValue(TYPESCRIPT_PREFERENCES_RUN_CONTENT_MAPPERS, true);
+		IFile file = createCssModulesProject();
+		IDocument document = open(file);
+
+		Predicate<IMarker> missing = Utils.messageContains("Property 'missing' does not exist");
+		assertTrue(Utils.waitForDiagnostic(file, 20000, missing),
+				"Classes of the CSS module not known");
+
+		var definition = getServer(document).getTextDocumentService()
+				.definition(new DefinitionParams(new TextDocumentIdentifier(LSPEclipseUtils.toUri(document).toString()),
+						new Position(1, 9)))
+				.get(10, TimeUnit.SECONDS);
+		String target = definition.isLeft() ? definition.getLeft().get(0).getUri()
+				: definition.getRight().get(0).getTargetUri();
+		assertTrue(target.endsWith("/app.module.css"), target);
+
+		// Changes of the CSS module have to reach the server
+		project.getFile("app.module.css").setContents(".title, .missing {}".getBytes(StandardCharsets.UTF_8), true, false,
+				null);
+		assertTrue(
+				DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), 20000,
+						() -> Arrays.stream(Utils.getDiagnostics(file)).noneMatch(missing)),
+				"Class added to the CSS module not known");
+	}
+
+	@Test
+	void testContentMappersNotRunByDefault() throws Exception {
+		IFile file = createCssModulesProject();
+		open(file);
+		assertTrue(Utils.waitForDiagnostic(file, 20000, Utils.messageContains("app.module.css' is not a module")),
+				"Content mapper has to run only when allowed");
+	}
+
+	@Test
+	void testContentMappersUseNodeOfEclipse() {
+		class TestServer extends JSTSLanguageServer {
+			String getPath() {
+				getInitializationOptions(project.getLocationURI());
+				return createProcessBuilder().environment().entrySet().stream()
+						.filter(entry -> "PATH".equalsIgnoreCase(entry.getKey())).findFirst().orElseThrow().getValue();
+			}
+		}
+		String node = NodeJSManager.getNodeJsLocation().getAbsoluteFile().getParent() + File.pathSeparator;
+		TestServer server = new TestServer();
+		preferences.setValue(TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION,
+				TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION_ECLIPSE_7);
+		String defaultPath = server.getPath();
+		preferences.setValue(TYPESCRIPT_PREFERENCES_RUN_CONTENT_MAPPERS, true);
+		assertEquals(node + defaultPath, server.getPath());
+		preferences.setToDefault(TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION);
+		assertEquals(defaultPath, server.getPath(), "TypeScript 6 has no content mappers");
+	}
+
+	private IFile createCssModulesProject() throws Exception {
+		preferences.setValue(TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION,
+				TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION_ECLIPSE_7);
+		Path location = project.getLocation().toPath();
+		Files.writeString(location.resolve("package.json"),
+				"{\"name\":\"css-modules\",\"private\":true,\"devDependencies\":{\"css-modules-content-mapper\":\"1.0.1\"}}");
+		Utils.npmInstall(location.toFile());
+		Files.writeString(location.resolve("tsconfig.json"), """
+				{
+				  "compilerOptions": { "strict": true, "module": "esnext", "moduleResolution": "bundler", "noEmit": true },
+				  "contentMappers": [{ "package": "css-modules-content-mapper" }]
+				}
+				""");
+		Files.writeString(location.resolve("app.module.css"), ".title {}");
+		Files.writeString(location.resolve("test.ts"), """
+				import styles from "./app.module.css";
+				styles.title;
+				styles.missing;
+				""");
+		project.refreshLocal(IResource.DEPTH_INFINITE, null);
+		return project.getFile("test.ts");
 	}
 
 	private void checkNativeServer() throws Exception {
