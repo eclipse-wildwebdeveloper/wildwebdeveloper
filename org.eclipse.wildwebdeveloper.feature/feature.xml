@@ -24,6 +24,11 @@
          version="0.0.0"
          optional="true"/>
 
+   <includes
+         id="org.eclipse.wildwebdeveloper.typescript.feature"
+         version="0.0.0"
+         optional="true"/>
+
    <requires>
       <import feature="org.eclipse.wildwebdeveloper.xml.feature" version="1.0.1"/>
    </requires>

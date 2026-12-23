@@ -24,6 +24,7 @@ public class JSTSPreferenceServerConstants {
 	public static final String TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION = "typescript.tsserver.typescript.version";
 
 	public static final String TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION_ECLIPSE = "Eclipse version";
+	public static final String TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION_ECLIPSE_7 = "Eclipse version (TypeScript 7)";
 	public static final String TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION_PROJECT = "Project version";
 	
 	public static final String ESLINT_PREFERENCES_NODE_PATH = "eslint.nodePath";

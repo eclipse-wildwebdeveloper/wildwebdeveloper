@@ -54,6 +54,7 @@ import org.eclipse.ui.ide.IDE;
 import org.eclipse.ui.tests.harness.util.DisplayHelper;
 import org.eclipse.ui.texteditor.AbstractTextEditor;
 import org.eclipse.wildwebdeveloper.Activator;
+import org.eclipse.wildwebdeveloper.jsts.EclipseTypeScript;
 import org.eclipse.wildwebdeveloper.jsts.JSTSLanguageServer;
 import org.eclipse.wildwebdeveloper.jsts.ProjectTypeScript;
 import org.eclipse.wildwebdeveloper.jsts.ui.preferences.JSTSLanguagePreferences;
@@ -64,7 +65,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Tests using the language server of the TypeScript 7+ installed in the project.
+ * Tests using the language server of TypeScript 7+, either installed in the
+ * project or shipped with Eclipse.
  */
 @ExtendWith(AllCleanRule.class)
 @SuppressWarnings("restriction")
@@ -104,6 +106,27 @@ class TestTypeScript7 {
 		installTypeScript7();
 		preferences.setValue(TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION,
 				TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION_PROJECT);
+		checkNativeServer();
+	}
+
+	@Test
+	void testEclipseVersion7() throws Exception {
+		assertTrue(EclipseTypeScript.findNativeTsc().isPresent(), "TypeScript 7 is not shipped for this platform");
+		preferences.setValue(TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION,
+				TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION_ECLIPSE_7);
+		checkNativeServer();
+	}
+
+	@Test
+	void testVueProjectUsesTsserver() throws Exception {
+		Path vue = Files.createDirectories(project.getLocation().toPath().resolve("node_modules/vue"));
+		Files.writeString(vue.resolve("package.json"), "{}");
+		preferences.setValue(TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION,
+				TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION_ECLIPSE_7);
+		checkBundledTsserver();
+	}
+
+	private void checkNativeServer() throws Exception {
 		preferences.setValue(JSTSLanguagePreferences.TS.inlayHints_includeInlayVariableTypeHints, true);
 
 		IFile file = createFile();
@@ -138,7 +161,10 @@ class TestTypeScript7 {
 	@Test
 	void testEclipseVersionIgnoresProjectTypeScript() throws Exception {
 		installTypeScript7();
+		checkBundledTsserver();
+	}
 
+	private void checkBundledTsserver() throws Exception {
 		IFile file = createFile();
 		LanguageServerWrapper server = Utils.waitForLanguageServer(open(file), JSTSLanguageServer.JSTS_LANGUAGE_SERVER_ID,
 				20000);

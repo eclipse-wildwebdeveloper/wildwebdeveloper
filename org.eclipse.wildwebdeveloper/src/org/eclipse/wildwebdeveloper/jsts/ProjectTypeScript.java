@@ -44,15 +44,27 @@ public final class ProjectTypeScript {
 	 *         TypeScript installed or an older one based on tsserver
 	 */
 	public static Optional<Path> findNativeTsc(URI rootUri) {
+		return findPackageJson(rootUri, "typescript").flatMap(ProjectTypeScript::getNativeTsc);
+	}
+
+	/**
+	 * @param rootUri the project location, may be <code>null</code>
+	 * @return whether the project has Vue installed
+	 */
+	static boolean isVueProject(URI rootUri) {
+		return findPackageJson(rootUri, "vue").isPresent();
+	}
+
+	private static Optional<Path> findPackageJson(URI rootUri, String name) {
 		if (rootUri == null || !"file".equals(rootUri.getScheme())) {
 			return Optional.empty();
 		}
 		// Same lookup as Node.js: the closest node_modules wins, so that hoisted
 		// dependencies of a monorepo are found too
 		for (Path dir = Path.of(rootUri); dir != null; dir = dir.getParent()) {
-			Path packageJson = dir.resolve("node_modules").resolve("typescript").resolve("package.json");
+			Path packageJson = dir.resolve("node_modules").resolve(name).resolve("package.json");
 			if (Files.isRegularFile(packageJson)) {
-				return getNativeTsc(packageJson);
+				return Optional.of(packageJson);
 			}
 		}
 		return Optional.empty();

@@ -33,6 +33,16 @@ updates:
       patterns:
       - "vscode-*-languageservice"
 - package-ecosystem: npm
+  directories:
+  - "/org.eclipse.wildwebdeveloper.typescript.*"
+  schedule:
+    interval: daily
+  groups:
+    # All platforms have to ship the same version
+    typescript:
+      patterns:
+      - "@typescript/*"
+- package-ecosystem: npm
   directory: "/org.eclipse.wildwebdeveloper.tests/testProjects/angular-app"
   schedule:
     interval: daily

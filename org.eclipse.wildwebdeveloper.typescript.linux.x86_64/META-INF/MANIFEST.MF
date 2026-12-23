@@ -1,0 +1,11 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: WWD TypeScript 7 for Linux x64
+Bundle-SymbolicName: org.eclipse.wildwebdeveloper.typescript.linux.x86_64
+Bundle-Version: 1.0.0.qualifier
+Bundle-License: EPL-2.0;link="http://www.eclipse.org/legal/epl-2.0"
+Bundle-Vendor: Eclipse Wild Web Developer
+Fragment-Host: org.eclipse.wildwebdeveloper;bundle-version="1.3.0"
+Automatic-Module-Name: org.eclipse.wildwebdeveloper.typescript.linux.x86_64
+Eclipse-PlatformFilter: (& (osgi.ws=gtk) (osgi.os=linux) (osgi.arch=x86_64))
+Eclipse-BundleShape: dir
