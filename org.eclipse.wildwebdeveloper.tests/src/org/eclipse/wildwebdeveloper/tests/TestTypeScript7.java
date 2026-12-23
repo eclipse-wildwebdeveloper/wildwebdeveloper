@@ -22,14 +22,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Predicate;
 
 import org.eclipse.core.resources.IFile;
+import org.eclipse.core.resources.IMarker;
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.ILogListener;
@@ -124,6 +127,25 @@ class TestTypeScript7 {
 		preferences.setValue(TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION,
 				TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION_ECLIPSE_7);
 		checkBundledTsserver();
+	}
+
+	@Test
+	void testChangeInOtherFileRefreshesDiagnostics() throws Exception {
+		preferences.setValue(TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION,
+				TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION_ECLIPSE_7);
+		IFile other = project.getFile("other.ts");
+		other.create("export const a = 1;".getBytes(StandardCharsets.UTF_8), true, false, null);
+		IFile file = project.getFile("test.ts");
+		file.create("import { b } from './other';\nb;\n".getBytes(StandardCharsets.UTF_8), true, false, null);
+		open(file);
+		Predicate<IMarker> missing = Utils.messageContains("no exported member");
+		assertTrue(Utils.waitForDiagnostic(file, 20000, missing), "Diagnostic not published");
+
+		other.setContents("export const b = 1;".getBytes(StandardCharsets.UTF_8), true, false, null);
+		assertTrue(
+				DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), 20000,
+						() -> Arrays.stream(Utils.getDiagnostics(file)).noneMatch(missing)),
+				"Diagnostic not removed after the change of the other file");
 	}
 
 	private void checkNativeServer() throws Exception {
