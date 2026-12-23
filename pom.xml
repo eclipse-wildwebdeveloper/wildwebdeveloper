@@ -154,6 +154,16 @@
 					<groupId>io.github.download-maven-plugin</groupId>
 					<artifactId>download-maven-plugin</artifactId>
 					<version>2.2.0</version>
+					<configuration>
+						<!-- Default read timeout of 3s is too short for large downloads -->
+						<readTimeOut>60000</readTimeOut>
+						<!-- Default retry policy doesn't cover I/O exceptions, only HTTP codes -->
+						<retries>3</retries>
+						<retriesOnExceptions>
+							<!-- Covers SocketTimeoutException, ConnectException and connection resets -->
+							<exception>java.io.IOException</exception>
+						</retriesOnExceptions>
+					</configuration>
 				</plugin>
 				<plugin>
 					<groupId>org.codehaus.mojo</groupId>
