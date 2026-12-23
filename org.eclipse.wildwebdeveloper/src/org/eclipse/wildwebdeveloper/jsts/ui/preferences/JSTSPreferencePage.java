@@ -16,6 +16,7 @@ package org.eclipse.wildwebdeveloper.jsts.ui.preferences;
 import static org.eclipse.wildwebdeveloper.jsts.ui.preferences.JSTSPreferenceServerConstants.ESLINT_PREFERENCES_NODE_PATH;
 import static org.eclipse.wildwebdeveloper.jsts.ui.preferences.JSTSPreferenceServerConstants.TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION;
 import static org.eclipse.wildwebdeveloper.jsts.ui.preferences.JSTSPreferenceServerConstants.TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION_ECLIPSE;
+import static org.eclipse.wildwebdeveloper.jsts.ui.preferences.JSTSPreferenceServerConstants.TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION_ECLIPSE_7;
 import static org.eclipse.wildwebdeveloper.jsts.ui.preferences.JSTSPreferenceServerConstants.TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION_PROJECT;
 
 import org.eclipse.jface.preference.ComboFieldEditor;
@@ -50,6 +51,8 @@ public class JSTSPreferencePage extends FieldEditorPreferencePage implements IWo
 				new String[][] {
 						{ Messages.JSTSPreferencePage_typeScriptVersion_eclipse,
 								TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION_ECLIPSE },
+						{ Messages.JSTSPreferencePage_typeScriptVersion_eclipse7,
+								TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION_ECLIPSE_7 },
 						{ Messages.JSTSPreferencePage_typeScriptVersion_project,
 								TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION_PROJECT } },
 				parent));

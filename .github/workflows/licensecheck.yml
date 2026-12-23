@@ -94,7 +94,7 @@ jobs:
         restore-keys: |
           ${{ runner.os }}-maven-
     - name: Prepare NPM deps
-      run: mvn -ntp -DskipTests -pl org.eclipse.wildwebdeveloper.embedder.node,org.eclipse.wildwebdeveloper package
+      run: mvn -ntp -DskipTests -pl org.eclipse.wildwebdeveloper.embedder.node,org.eclipse.wildwebdeveloper,org.eclipse.wildwebdeveloper.typescript.linux.x86_64,org.eclipse.wildwebdeveloper.typescript.linux.aarch64,org.eclipse.wildwebdeveloper.typescript.macos.x86_64,org.eclipse.wildwebdeveloper.typescript.macos.aarch64,org.eclipse.wildwebdeveloper.typescript.win32.x86_64,org.eclipse.wildwebdeveloper.typescript.win32.aarch64 package
     - name: Get Dash license tool
       run: |
         mvn -ntp -U dependency:get -Dartifact=org.eclipse.dash:org.eclipse.dash.licenses:1.1.0 -DremoteRepositories="https://repo.eclipse.org/content/repositories/dash-licenses"
@@ -129,14 +129,14 @@ jobs:
           dashArgs="$dashArgs -review -project $projectId -token $gitlabAPIToken"
         fi
         #
-        # Check NPM dependency licenses in main WildWebDeveloper project 
+        # Check NPM dependency licenses in main WildWebDeveloper project and the TypeScript fragments
         #
         echo ""
-        echo "------ Checking project [org.eclipse.wildwebdeveloper] ------"
+        echo "------ Checking projects [org.eclipse.wildwebdeveloper, org.eclipse.wildwebdeveloper.typescript.*] ------"
         # Tee the output to a log so the reporting step can extract the URLs of
         # the review requests that dash-licenses creates (they are logged to the
         # console but are not part of the -summary CSV file).
-        java -jar $dashLicenseToolJar $dashArgs org.eclipse.wildwebdeveloper/package-lock.json 2>&1 | tee "$savePWD/target/dash/npm-review-log"
+        java -jar $dashLicenseToolJar $dashArgs org.eclipse.wildwebdeveloper/package-lock.json org.eclipse.wildwebdeveloper.typescript.*/package-lock.json 2>&1 | tee "$savePWD/target/dash/npm-review-log"
 
         # Capture Dash's status immediately; the pipeline's status belongs to tee.
         exitStatus=${PIPESTATUS[0]}

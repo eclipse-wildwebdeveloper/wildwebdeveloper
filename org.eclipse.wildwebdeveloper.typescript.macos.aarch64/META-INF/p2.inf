@@ -1,0 +1,2 @@
+instructions.configure = \
+org.eclipse.equinox.p2.touchpoint.eclipse.chmod(targetDir:@artifact,targetFile:node_modules/@typescript/typescript-darwin-arm64/lib/tsc,permissions:755);

@@ -22,9 +22,16 @@
 		<module>org.eclipse.wildwebdeveloper.embedder.node.win32.aarch64</module>
 		<module>org.eclipse.wildwebdeveloper.embedder.node</module>
 		<module>org.eclipse.wildwebdeveloper</module>
+		<module>org.eclipse.wildwebdeveloper.typescript.linux.x86_64</module>
+		<module>org.eclipse.wildwebdeveloper.typescript.linux.aarch64</module>
+		<module>org.eclipse.wildwebdeveloper.typescript.macos.x86_64</module>
+		<module>org.eclipse.wildwebdeveloper.typescript.macos.aarch64</module>
+		<module>org.eclipse.wildwebdeveloper.typescript.win32.x86_64</module>
+		<module>org.eclipse.wildwebdeveloper.typescript.win32.aarch64</module>
 		<module>org.eclipse.wildwebdeveloper.xml</module>
 		<module>org.eclipse.wildwebdeveloper.tests</module>
 		<module>org.eclipse.wildwebdeveloper.embedder.node.feature</module>
+		<module>org.eclipse.wildwebdeveloper.typescript.feature</module>
 		<module>org.eclipse.wildwebdeveloper.xml.feature</module>
 		<module>org.eclipse.wildwebdeveloper.feature</module>
 		<module>repository</module>

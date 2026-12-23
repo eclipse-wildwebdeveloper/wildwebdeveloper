@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "dependencies": {
+    "@typescript/typescript-darwin-x64": "7.1.2"
+  }
+}

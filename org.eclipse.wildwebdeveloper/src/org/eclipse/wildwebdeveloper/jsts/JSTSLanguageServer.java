@@ -20,12 +20,10 @@ import java.io.File;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import org.eclipse.core.runtime.FileLocator;
 import org.eclipse.core.runtime.ILog;
@@ -79,12 +77,9 @@ public class JSTSLanguageServer extends ProcessStreamConnectionProviderWithPrefe
 		// LSP4E calls this right before start(), and it is the first time the project
 		// is known, so this is the place to select the server to run for it.
 		boolean useProjectVersion = TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION_PROJECT.equals(getTypeScriptVersion());
-		Optional<Path> nativeTsc = useProjectVersion ? ProjectTypeScript.findNativeTsc(rootUri) : Optional.empty();
-		if (nativeTsc.isPresent()) {
-			// TypeScript 7+ has no tsserver and no support for its plugins, but is a
-			// language server itself. The script runs the executable for this platform.
-			setCommands(List.of(NodeJSManager.getNodeJsLocation().getAbsolutePath(), nativeTsc.get().toString(), "--lsp",
-					"--stdio"));
+		List<String> nativeCommands = getNativeCommands(rootUri);
+		if (!nativeCommands.isEmpty()) {
+			setCommands(nativeCommands);
 			return Map.of("logVerbosity", NATIVE_LOG_VERBOSITY_WARNING);
 		}
 		setCommands(tsserverCommands);
@@ -120,6 +115,31 @@ public class JSTSLanguageServer extends ProcessStreamConnectionProviderWithPrefe
 		options.put("watchOptions", new HashMap<>());
 
 		return options;
+	}
+
+	/**
+	 * TypeScript 7+ has no tsserver and no support for its plugins, but is a
+	 * language server itself.
+	 *
+	 * @return the commands running TypeScript 7+ as language server, or empty if
+	 *         tsserver has to be used for the project
+	 */
+	private static List<String> getNativeCommands(URI rootUri) {
+		if (ProjectTypeScript.isVueProject(rootUri)) {
+			return List.of(); // the Vue language server sends requests to tsserver
+		}
+		return switch (getTypeScriptVersion()) {
+		case TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION_PROJECT -> ProjectTypeScript.findNativeTsc(rootUri)
+				// The script runs the executable for this platform
+				.map(tsc -> List.of(NodeJSManager.getNodeJsLocation().getAbsolutePath(), tsc.toString(), "--lsp", "--stdio"))
+				.orElse(List.of());
+		case TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION_ECLIPSE_7 -> EclipseTypeScript.findNativeTsc()
+				.map(tsc -> List.of(tsc.toString(), "--lsp", "--stdio")).orElseGet(() -> {
+					ILog.get().warn("TypeScript 7 is not installed or not available for this platform, using TypeScript 6");
+					return List.of();
+				});
+		default -> List.of();
+		};
 	}
 
 	@Override

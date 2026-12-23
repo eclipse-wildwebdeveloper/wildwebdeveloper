@@ -9,6 +9,9 @@
    <feature id="org.eclipse.wildwebdeveloper.embedder.node.feature" version="0.0.0">
       <category name="Dependencies"/>
    </feature>
+   <feature id="org.eclipse.wildwebdeveloper.typescript.feature" version="0.0.0">
+      <category name="Dependencies"/>
+   </feature>
    <feature id="org.eclipse.tm4e.feature" version="0.0.0">
       <category name="Dependencies"/>
    </feature>
