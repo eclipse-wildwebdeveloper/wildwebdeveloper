@@ -26,12 +26,19 @@ public class JSTSPreferenceServerConstants {
 	public static final String TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION_ECLIPSE = "Eclipse version";
 	public static final String TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION_ECLIPSE_7 = "Eclipse version (TypeScript 7)";
 	public static final String TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION_PROJECT = "Project version";
+
+	public static final String TYPESCRIPT_PREFERENCES_RUN_CONTENT_MAPPERS = "typescript.runContentMappers";
 	
 	public static final String ESLINT_PREFERENCES_NODE_PATH = "eslint.nodePath";
 
 	public static String getTypeScriptVersion() {
 		IPreferenceStore store = Activator.getDefault().getPreferenceStore();
 		return store.getString(TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION);
+	}
+
+	public static boolean isRunContentMappers() {
+		IPreferenceStore store = Activator.getDefault().getPreferenceStore();
+		return store.getBoolean(TYPESCRIPT_PREFERENCES_RUN_CONTENT_MAPPERS);
 	}
 
 	public static String getESLintNodePath() {
@@ -42,6 +49,7 @@ public class JSTSPreferenceServerConstants {
 	public static void initializeDefaultPreferences() {
 		IPreferenceStore store = Activator.getDefault().getPreferenceStore();
 		store.setDefault(TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION, TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION_ECLIPSE);
+		store.setDefault(TYPESCRIPT_PREFERENCES_RUN_CONTENT_MAPPERS, false); // runs code from the project
 		store.setDefault(ESLINT_PREFERENCES_NODE_PATH, "");
 	}
 }

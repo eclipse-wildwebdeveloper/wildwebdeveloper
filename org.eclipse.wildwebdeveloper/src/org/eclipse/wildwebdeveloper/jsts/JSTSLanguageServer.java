@@ -50,13 +50,15 @@ public class JSTSLanguageServer extends ProcessStreamConnectionProviderWithPrefe
 
 	private List<String> tsserverCommands = List.of();
 
+	private boolean runContentMappers;
+
 	public JSTSLanguageServer() {
 		super(JSTS_LANGUAGE_SERVER_ID, Activator.getDefault().getPreferenceStore(), SUPPORTED_SECTIONS);
 		List<String> commands = new ArrayList<>();
 		commands.add(NodeJSManager.getNodeJsLocation().getAbsolutePath());
 		try {
 			URL url = FileLocator
-					.toFileURL(getClass().getResource("/node_modules/typescript-language-server/lib/cli.mjs"));
+					.toFileURL(JSTSLanguageServer.class.getResource("/node_modules/typescript-language-server/lib/cli.mjs"));
 			File nodeModules = new File(url.getPath()).getParentFile().getParentFile().getParentFile();
 			tsserverPath = new File(nodeModules, "typescript/lib/tsserver.js").getAbsolutePath();
 			commands.add(new File(url.getPath()).getAbsolutePath());
@@ -78,9 +80,10 @@ public class JSTSLanguageServer extends ProcessStreamConnectionProviderWithPrefe
 		// is known, so this is the place to select the server to run for it.
 		boolean useProjectVersion = TYPESCRIPT_PREFERENCES_TSSERVER_TYPESCRIPT_VERSION_PROJECT.equals(getTypeScriptVersion());
 		List<String> nativeCommands = getNativeCommands(rootUri);
+		runContentMappers = !nativeCommands.isEmpty() && isRunContentMappers();
 		if (!nativeCommands.isEmpty()) {
 			setCommands(nativeCommands);
-			return Map.of("logVerbosity", NATIVE_LOG_VERBOSITY_WARNING);
+			return Map.of("logVerbosity", NATIVE_LOG_VERBOSITY_WARNING, "runExternalCode", runContentMappers);
 		}
 		setCommands(tsserverCommands);
 
@@ -140,6 +143,21 @@ public class JSTSLanguageServer extends ProcessStreamConnectionProviderWithPrefe
 				});
 		default -> List.of();
 		};
+	}
+
+	@Override
+	protected ProcessBuilder createProcessBuilder() {
+		ProcessBuilder builder = super.createProcessBuilder();
+		if (runContentMappers) {
+			// The server starts content mappers with the "node" found on the PATH, which
+			// is not there when only the embedded Node.js is available
+			Map<String, String> environment = builder.environment();
+			String pathKey = environment.keySet().stream().filter("PATH"::equalsIgnoreCase).findFirst() // "Path" on Windows
+					.orElse("PATH");
+			environment.merge(pathKey, NodeJSManager.getNodeJsLocation().getAbsoluteFile().getParent(),
+					(path, node) -> node + File.pathSeparator + path);
+		}
+		return builder;
 	}
 
 	@Override
