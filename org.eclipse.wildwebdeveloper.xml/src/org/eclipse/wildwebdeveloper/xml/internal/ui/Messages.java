@@ -91,6 +91,58 @@ public class Messages extends NLS {
 	public static String AssociateGrammarDialog_download_prompt_message;
 	public static String AssociateGrammarDialog_download_prompt_toggle;
 
+	// --------- DocumentMatcherWidget
+	public static String DocumentMatcherWidget_pattern;
+	public static String DocumentMatcherWidget_namespaceURI;
+	public static String DocumentMatcherWidget_rootElement;
+	public static String DocumentMatcherWidget_publicId;
+	public static String DocumentMatcherWidget_systemId;
+	public static String DocumentMatcherWidget_grammarURI;
+
+	// --------- XML Colors preference page
+	public static String XMLColorsPreferencePage_description;
+	public static String XMLColorsPreferencePage_entries;
+	public static String XMLColorsPreferencePage_column_pattern;
+	public static String XMLColorsPreferencePage_column_expressions;
+
+	// --------- XML Colors entry dialog
+	public static String XMLColorsEntryDialog_title_add;
+	public static String XMLColorsEntryDialog_title_edit;
+	public static String XMLColorsEntryDialog_matcher_group;
+	public static String XMLColorsEntryDialog_expressions_group;
+	public static String XMLColorsEntryDialog_column_xpath;
+	public static String XMLColorsEntryDialog_error_pattern_required;
+	public static String XMLColorsEntryDialog_error_expression_required;
+	public static String XMLColorsEntryDialog_input_xpath_title;
+	public static String XMLColorsEntryDialog_input_xpath_message;
+	public static String XMLColorsEntryDialog_edit_button;
+
+	// --------- XML References preference page
+	public static String XMLReferencesPreferencePage_description;
+	public static String XMLReferencesPreferencePage_entries;
+	public static String XMLReferencesPreferencePage_column_pattern;
+	public static String XMLReferencesPreferencePage_column_expressions;
+
+	// --------- XML References entry dialog
+	public static String XMLReferencesEntryDialog_title_add;
+	public static String XMLReferencesEntryDialog_title_edit;
+	public static String XMLReferencesEntryDialog_matcher_group;
+	public static String XMLReferencesEntryDialog_expressions_group;
+	public static String XMLReferencesEntryDialog_column_from;
+	public static String XMLReferencesEntryDialog_column_to;
+	public static String XMLReferencesEntryDialog_column_prefix;
+	public static String XMLReferencesEntryDialog_column_multiple;
+	public static String XMLReferencesEntryDialog_error_pattern_required;
+	public static String XMLReferencesEntryDialog_error_expression_required;
+	public static String XMLReferencesEntryDialog_error_from_required;
+	public static String XMLReferencesEntryDialog_error_to_required;
+	public static String XMLReferencesEntryDialog_edit_expression_title;
+	public static String XMLReferencesEntryDialog_edit_expression_title_add;
+	public static String XMLReferencesEntryDialog_edit_expression_from;
+	public static String XMLReferencesEntryDialog_edit_expression_to;
+	public static String XMLReferencesEntryDialog_edit_expression_prefix;
+	public static String XMLReferencesEntryDialog_edit_expression_multiple;
+
 	// --------- Buttons
 	public static String Add_button;
 	public static String Remove_button;
