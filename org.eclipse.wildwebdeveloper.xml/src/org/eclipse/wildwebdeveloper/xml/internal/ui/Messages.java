@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2020, 2022 Red Hat Inc. and others.
+ * Copyright (c) 2020, 2026 Red Hat Inc. and others.
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
  * which is available at https://www.eclipse.org/legal/epl-2.0/
@@ -81,15 +81,21 @@ public class Messages extends NLS {
 	public static String AssociateGrammarDialog_association_section;
 	public static String AssociateGrammarDialog_type_local;
 	public static String AssociateGrammarDialog_type_remote;
+	public static String AssociateGrammarDialog_type_catalog;
 	public static String AssociateGrammarDialog_validation_grammar_file_required;
 	public static String AssociateGrammarDialog_validation_grammar_file_notExists;
 	public static String AssociateGrammarDialog_validation_grammar_file_invalid_fileExtension;
 	public static String AssociateGrammarDialog_validation_grammar_url_required;
 	public static String AssociateGrammarDialog_validation_grammar_url_invalid;
 	public static String AssociateGrammarDialog_validation_download_external_disabled;
+	public static String AssociateGrammarDialog_catalog_no_selection;
 	public static String AssociateGrammarDialog_download_prompt_title;
 	public static String AssociateGrammarDialog_download_prompt_message;
 	public static String AssociateGrammarDialog_download_prompt_toggle;
+	public static String AssociateGrammarDialog_validation_no_catalog_entries;
+	public static String AssociateGrammarDialog_validation_catalog_entry_required;
+	public static String CatalogEntrySelectionDialog_title;
+	public static String CatalogEntrySelectionDialog_loadError;
 
 	// --------- Buttons
 	public static String Add_button;
